@@ -3,11 +3,11 @@ import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectComm
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { db } from './db.js'
 import { ApiError, bad, clean } from './util.js'
-import { assertClinic, nextId } from './clinic.js'
+import { assertClinic, assertRecordClinic, nextId } from './clinic.js'
 
 /**
  * Patient files / X-rays. They live in a PRIVATE R2 bucket (the same one the full clinic system uses:
- * R2_CLINIC_BUCKET, or R2_BUCKET_NAME). The phone uploads straight to R2 with a short-lived link, so big X-ray
+ * R2_BUCKET_NAME. The phone uploads straight to R2 with a short-lived link, so big X-ray
  * photos are not limited by the website's 4.5 MB request size. Viewing uses a short-lived link too - no public URLs.
  */
 const MAX_BYTES = 10 * 1024 * 1024
@@ -15,11 +15,11 @@ const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', '
 
 let client
 function storage() {
-  const { R2_ACCOUNT_ID, R2_ENDPOINT_URL, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY } = process.env
-  const bucket = process.env.R2_CLINIC_BUCKET || process.env.R2_BUCKET_NAME
-  const endpoint = R2_ENDPOINT_URL || (R2_ACCOUNT_ID ? `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com` : '')
+  const { R2_ENDPOINT_URL, R2_BUCKET_NAME, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY } = process.env
+  const bucket = R2_BUCKET_NAME
+  const endpoint = R2_ENDPOINT_URL
   if (!endpoint || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !bucket) {
-    throw new ApiError(503, 'Patient file storage is not set up yet (R2_CLINIC_BUCKET and the R2 keys).')
+    throw new ApiError(503, 'Patient file storage is not set up yet (R2_ENDPOINT_URL, R2_BUCKET_NAME and the R2 keys).')
   }
   client ??= new S3Client({ region: 'auto', endpoint, credentials: { accessKeyId: R2_ACCESS_KEY_ID, secretAccessKey: R2_SECRET_ACCESS_KEY } })
   return { s3: client, bucket }
@@ -36,6 +36,7 @@ export async function filesList(patientId) {
 
 /** Step 1: the phone asks where to upload. */
 export async function filePresign(user, patientId, body) {
+  assertClinic(user, body.clinicId)
   const ext = TYPES[body.fileType]
   if (!ext) throw bad('Only photos (JPG, PNG, WebP, HEIC) and PDF files are allowed')
   const size = Number(body.fileSize)
@@ -89,7 +90,8 @@ export async function fileUrl(fileId) {
   return { url, fileName: rows[0].file_name }
 }
 
-export async function fileDelete(fileId) {
+export async function fileDelete(user, fileId) {
+  await assertRecordClinic(user, 'patient_files', 'file_id', fileId)
   const { rows } = await db.query('SELECT r2_key FROM patient_files WHERE file_id = $1', [fileId])
   if (!rows[0]) throw new ApiError(404, 'File not found')
   try {

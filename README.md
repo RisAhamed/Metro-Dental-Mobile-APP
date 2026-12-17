@@ -37,6 +37,8 @@ Never build the Play Store app with `VITE_DEMO_MODE=true`. Shop checkout still n
 Push to GitHub (`.env` is git-ignored), import in Vercel, add every variable from `.env.example`.
 Add the Razorpay webhook: `https://YOUR-SITE.vercel.app/api/payments/razorpay/webhook`.
 In Clerk, add your Vercel domain. The Android app opens this live site, so a website update is an app update.
+For Android sign-in to return from the browser, also add `com.metrodental.app://oauth-callback`
+to the Clerk instance's allowed **Redirect URLs**.
 
 ## Android app (Play Store)
 ```
@@ -48,6 +50,8 @@ npm run android:open                              # opens Android Studio -> Buil
 The Android add/sync commands register the `com.metrodental.app://oauth-callback` deep link
 used by Clerk, so Google sign-in can return from Chrome to the app. Rebuild and reinstall the
 APK after syncing for this change to take effect.
+Google authentication may open the system browser because Google does not allow sign-in inside
+embedded WebViews; email and password sign-in remain in the app.
 Why the app opens the live site: Clerk production keys only work on your real domain, so loading
 the site inside the app is the most reliable way to keep login working.
 

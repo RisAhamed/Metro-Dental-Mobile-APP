@@ -8,9 +8,12 @@ import NotesTab from './NotesTab'
 import VisitsTab from './VisitsTab'
 import RxTab from './RxTab'
 import FilesTab from './FilesTab'
+import { PATIENT_GROUPS, PatientNavigation, PatientRecords } from './PatientSections'
+import TreatmentPlanWorkspace from './TreatmentPlanWorkspace'
+import PatientInvoices from './PatientInvoices'
 import { APPT_LABELS, APPT_TONE, Badge, PageHeader, Retry, dateIST, timeIST } from './kit'
 
-const TABS = [['overview', 'Overview'], ['notes', 'Notes'], ['visits', 'Visits'], ['rx', 'Rx'], ['files', 'Files']]
+const TABS = PATIENT_GROUPS.flatMap((group) => group.items)
 
 const Row = ({ label, value }) =>
   value ? (
@@ -48,12 +51,12 @@ export default function PatientDetail() {
         <div className="mb-3 rounded border border-red-200 bg-red-50 p-2.5 text-sm text-red-800"><b>Allergies:</b> {allergies.join(', ')}</div>
       )}
 
-      <div className="mb-4 grid grid-cols-5 gap-1 rounded bg-secondary p-1">
-        {TABS.map(([k, label]) => (
-          <button key={k} onClick={() => setParams(k === 'overview' ? {} : { tab: k }, { replace: true })}
-            className={`min-h-10 rounded text-xs font-medium sm:text-sm ${tab === k ? 'bg-white text-primary shadow-sm' : 'text-ink-500'}`}>{label}</button>
-        ))}
-      </div>
+      <div className="lg:flex lg:items-start lg:gap-5">
+      <PatientNavigation active={tab} onSelect={(key) => setParams(key === 'overview' ? {} : { tab: key })} />
+      <section className="min-w-0 flex-1" aria-label={TABS.find(([key]) => key === tab)?.[1]}>
+      {['appointments', 'vitals', 'procedures', 'timeline', 'payments', 'ledger'].includes(tab) && <PatientRecords key={tab + id} patientId={id} section={tab} clinicName={clinicName} />}
+      {tab === 'invoices' && <PatientInvoices patientId={id} />}
+      {tab === 'treatment-plans' && <TreatmentPlanWorkspace patientId={id} />}
 
       {tab === 'notes' && <NotesTab patientId={p.patient_id} />}
       {tab === 'visits' && <VisitsTab patientId={p.patient_id} />}
@@ -108,6 +111,8 @@ export default function PatientDetail() {
           )}
         </>
       )}
+      </section>
+      </div>
     </>
   )
 }

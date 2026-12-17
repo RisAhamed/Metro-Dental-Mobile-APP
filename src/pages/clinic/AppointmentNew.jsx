@@ -13,7 +13,7 @@ export default function AppointmentNew() {
   const [patient, setPatient] = useState(null) // { patient_id, name }
   const [search, setSearch] = useState('')
   const q = useDebounced(search.trim(), 300)
-  const [f, setF] = useState({ doctorId: '', walkIn: false, date: todayIST(), time: '10:00', plannedProcedures: '', notes: '' })
+  const [f, setF] = useState({ doctorId: '', walkIn: params.get('walkIn') === '1', date: todayIST(), time: '10:00', plannedProcedures: '', notes: '' })
   const [busy, setBusy] = useState(false)
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }))
 

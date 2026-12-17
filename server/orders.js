@@ -1,4 +1,5 @@
 import { db, tx } from './db.js'
+import { getProductImageUrl } from './r2.js'
 import { createRazorpayOrder, fetchOrderPayments, getKeyId, verifyPaymentSignature } from './razorpay.js'
 import { ApiError, PHONE_RE, PINCODE_RE, bad, clean, parseId, toPaise } from './util.js'
 
@@ -21,7 +22,7 @@ async function hydrate(conn, rows) {
   const ids = rows.map((r) => r.id)
   const items = (await conn.query(`SELECT * FROM order_items WHERE order_id = ANY($1) ORDER BY id`, [ids])).rows
   const events = (await conn.query(`SELECT * FROM order_events WHERE order_id = ANY($1) ORDER BY id`, [ids])).rows
-  return rows.map((o) => ({
+  return Promise.all(rows.map(async (o) => ({
     id: o.id,
     status: o.status,
     paymentStatus: o.payment_status,
@@ -40,19 +41,19 @@ async function hydrate(conn, rows) {
     courier: o.courier,
     customer: { name: o.customer_name, email: o.customer_email, phone: o.customer_phone },
     razorpayPaymentId: o.razorpay_payment_id,
-    items: items
+    items: await Promise.all(items
       .filter((i) => i.order_id === o.id)
-      .map((i) => ({
+      .map(async (i) => ({
         productId: i.product_id,
         productName: i.product_name,
-        imageUrl: i.image_url,
+        imageUrl: i.image_key ? await getProductImageUrl(i.image_key) : i.image_url,
         unitPrice: i.unit_price,
         quantity: i.quantity,
-      })),
+      }))),
     history: events
       .filter((e) => e.order_id === o.id)
       .map((e) => ({ status: e.status, note: e.note, createdAt: e.created_at })),
-  }))
+  })))
 }
 
 const ORDER_SELECT = `SELECT o.*, u.name AS customer_name, u.email AS customer_email, u.phone AS customer_phone
@@ -133,9 +134,9 @@ export async function createOrder(user, body = {}) {
     )
     for (const p of products) {
       await c.query(
-        `INSERT INTO order_items (order_id, product_id, product_name, image_url, unit_price, quantity)
-         VALUES ($1,$2,$3,$4,$5,$6)`,
-        [order.id, p.id, p.name, p.image_url, p.price, quantities.get(p.id)],
+        `INSERT INTO order_items (order_id, product_id, product_name, image_url, image_key, unit_price, quantity)
+         VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+        [order.id, p.id, p.name, p.image_url, p.image_key, p.price, quantities.get(p.id)],
       )
     }
     await addEvent(c, order.id, 'PENDING_PAYMENT', 'Order placed. Waiting for payment.')

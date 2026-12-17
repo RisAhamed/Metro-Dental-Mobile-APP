@@ -7,7 +7,8 @@ import { useApi, useDebounced } from '../../lib/useApi'
 import { useAuth } from '../../context/AuthContext'
 import { Modal, Spinner } from '../../components/ui'
 import { useClinic } from './ClinicContext'
-import { Field, PageHeader, Retry, dateIST } from './kit'
+import { Field, PageHeader, Retry, dateIST, todayIST } from './kit'
+import PrescriptionLibrary from './PrescriptionLibrary'
 
 const blank = () => ({ drugName: '', strength: '', strengthUnit: 'mg', duration: '', durationUnit: 'days', morning: '', noon: '', night: '', beforeAfterFood: '', instruction: '' })
 const fromServer = (m) => ({ ...blank(), ...Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v ?? ''])) })
@@ -46,21 +47,29 @@ export default function RxForm() {
   const { patientId, rxId } = useParams()
   const isNew = !rxId
   const navigate = useNavigate()
-  const { canClinical } = useAuth()
+  const { canClinical, role, user } = useAuth()
   const { clinicId, clinicName } = useClinic()
   const patient = useApi(`/api/clinic/patients/${encodeURIComponent(patientId)}`)
   const existing = useApi(`/api/clinic/patients/${encodeURIComponent(patientId)}/prescriptions`, {}, { enabled: !isNew })
-  const templates = useApi('/api/clinic/prescription-templates', { clinicId }, { enabled: Boolean(clinicId) && canClinical })
   const [meds, setMeds] = useState([blank()])
   const [notes, setNotes] = useState('')
   const [busy, setBusy] = useState(false)
-  const [tplName, setTplName] = useState(null) // null = closed
+  const [tplName, setTplName] = useState(null)
+  const [tplDescription, setTplDescription] = useState('')
+  const [date, setDate] = useState(todayIST())
+  const [doctorId, setDoctorId] = useState('')
+  const [signature, setSignature] = useState(false)
 
   const rx = isNew ? null : existing.data?.prescriptions.find((r) => r.prescription_id === rxId)
+  const recordClinic = rx?.clinic_id || clinicId
+  const doctors = useApi('/api/clinic/doctors', { clinicId: recordClinic }, { enabled: Boolean(recordClinic) && canClinical })
   useEffect(() => {
     if (!rx) return
     setMeds((rx.medicines || []).length ? rx.medicines.map(fromServer) : [blank()])
     setNotes(rx.notes || '')
+    setDate(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(new Date(rx.date)))
+    setDoctorId(rx.doctor_id || '')
+    setSignature(rx.has_digital_signature === true)
   }, [rx])
 
   if (!isNew && existing.loading && !existing.data) return <Spinner label="Loading prescription..." />
@@ -82,7 +91,8 @@ export default function RxForm() {
     if (!filled.length) return toast.error('Add at least one medicine')
     setBusy(true)
     try {
-      const body = { medicines: filled, notes, clinicId }
+      const body = { medicines: filled, notes, clinicId: recordClinic, date: date + 'T12:00:00+05:30', doctorId: doctorId || user?.id,
+        hasDigitalSignature: signature }
       if (isNew) await api.post(`/api/clinic/patients/${encodeURIComponent(patientId)}/prescriptions`, body)
       else await api.put(`/api/clinic/prescriptions/${encodeURIComponent(rxId)}`, body)
       // new medicine names join the drug list so next time they are suggested
@@ -97,10 +107,10 @@ export default function RxForm() {
 
   const saveTemplate = async () => {
     try {
-      await api.post('/api/clinic/prescription-templates', { name: tplName, medicines: filled, notes, clinicId })
+      await api.post('/api/clinic/prescription-templates', { name: tplName, description: tplDescription, medicines: filled, notes, clinicId: recordClinic })
       toast.success('Template saved')
       setTplName(null)
-      templates.reload()
+      setTplDescription('')
     } catch (e) {
       toast.error(errorMessage(e))
     }
@@ -127,17 +137,26 @@ export default function RxForm() {
         {p && <p className="-mt-3 mb-3 text-sm text-ink-500">{p.name} · {p.patient_id}</p>}
         {!canClinical && <p className="mb-3 rounded bg-secondary p-3 text-xs text-ink-500">You can read prescriptions. Only doctors can change them.</p>}
 
-        {canClinical && (templates.data?.templates || []).length > 0 && (
-          <Field label="Start from a template">
-            <select className="input" value="" onChange={(e) => {
-              const t = templates.data.templates.find((x) => x.template_id === e.target.value)
-              if (t) { setMeds(t.medicines.map(fromServer)); if (t.notes) setNotes(t.notes) }
-            }}>
-              <option value="">Choose a template...</option>
-              {templates.data.templates.map((t) => <option key={t.template_id} value={t.template_id}>{t.name}</option>)}
-            </select>
-          </Field>
-        )}
+        {canClinical && <PrescriptionLibrary clinicId={recordClinic} role={role} userId={user?.id}
+          onDrug={(d) => {
+            const freq = /^(\d+)-(\d+)-(\d+)$/.exec(d.default_frequency || '')
+            const m = { ...blank(), drugName: d.name, strength: d.default_strength || '', strengthUnit: d.default_strength_unit || 'mg',
+              duration: d.default_duration || '', durationUnit: d.default_duration_unit || 'day',
+              ...(freq ? { morning: freq[1], noon: freq[2], night: freq[3] } : {}) }
+            setMeds((s) => s.length === 1 && !s[0].drugName ? [m] : [...s, m])
+          }}
+          onTemplate={(t) => {
+            if (filled.length && !window.confirm('Replace the current medicines and notes with this template?')) return
+            setMeds(t.medicines.map(fromServer)); setNotes(t.notes || '')
+          }}
+          onSaveTemplate={() => setTplName('')} canSave={Boolean(filled.length)} />}
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <Field label="Doctor">{canClinical ? <select className="input" value={doctorId} onChange={(e) => setDoctorId(e.target.value)}>
+            <option value="">Current user</option>{(doctors.data || []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+          </select> : <p>{rx?.doctor_name || '—'}</p>}</Field>
+          <Field label="Date"><input className="input" type="date" value={date} disabled={!canClinical} onChange={(e) => setDate(e.target.value)} required /></Field>
+        </div>
 
         <fieldset disabled={!canClinical || busy} className="mt-4 space-y-3">
           {meds.map((m, i) => (
@@ -163,6 +182,7 @@ export default function RxForm() {
           ))}
           {canClinical && <button type="button" className="btn-outline w-full" onClick={() => setMeds((s) => [...s, blank()])}><Plus size={14} /> Add medicine</button>}
           <Field label="Notes for the patient"><textarea className="input" rows={2} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={signature} onChange={(e) => setSignature(e.target.checked)} /> Include digital signature indicator</label>
         </fieldset>
 
         <div className="mt-4 grid grid-cols-3 gap-2">
@@ -196,6 +216,7 @@ export default function RxForm() {
       {tplName !== null && (
         <Modal title="Save as template" onClose={() => setTplName(null)}>
           <Field label="Template name"><input className="input" value={tplName} onChange={(e) => setTplName(e.target.value)} maxLength={80} placeholder="e.g. After extraction" /></Field>
+          <Field label="Description"><textarea className="input" value={tplDescription} onChange={(e) => setTplDescription(e.target.value)} maxLength={200} /></Field>
           <button className="btn-primary mt-4 w-full" disabled={!tplName.trim()} onClick={saveTemplate}>Save template</button>
         </Modal>
       )}

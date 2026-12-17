@@ -1,4 +1,4 @@
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
+import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import crypto from 'node:crypto'
 import { ApiError, bad } from './util.js'
@@ -8,16 +8,23 @@ const MAX_BYTES = 5 * 1024 * 1024
 
 let client
 function getClient() {
-  const { R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY } = process.env
-  if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !process.env.R2_BUCKET || !process.env.R2_PUBLIC_URL) {
+  const { R2_ENDPOINT_URL_APP_STORAGE, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY } = process.env
+  const bucket = process.env.R2_BUCKET_NAME_APP_STORAGE
+  if (!R2_ENDPOINT_URL_APP_STORAGE || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !bucket) {
     throw new ApiError(500, 'Image storage is not configured yet.')
   }
   client ??= new S3Client({
     region: 'auto',
-    endpoint: `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+    endpoint: R2_ENDPOINT_URL_APP_STORAGE,
     credentials: { accessKeyId: R2_ACCESS_KEY_ID, secretAccessKey: R2_SECRET_ACCESS_KEY },
   })
-  return client
+  return { client, bucket }
+}
+
+export async function getProductImageUrl(key) {
+  if (!key) return null
+  const { client, bucket } = getClient()
+  return getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), { expiresIn: 300 })
 }
 
 /**
@@ -31,11 +38,11 @@ export async function createImageUpload({ contentType, size }) {
   if (size > MAX_BYTES) throw new ApiError(413, 'Image is too large (max 5 MB)')
 
   const key = `products/${Date.now()}-${crypto.randomBytes(5).toString('hex')}.${ext}`
+  const { client, bucket } = getClient()
   const uploadUrl = await getSignedUrl(
-    getClient(),
-    new PutObjectCommand({ Bucket: process.env.R2_BUCKET, Key: key, ContentType: contentType }),
+    client,
+    new PutObjectCommand({ Bucket: bucket, Key: key, ContentType: contentType }),
     { expiresIn: 300 },
   )
-  const base = process.env.R2_PUBLIC_URL.replace(/\/+$/, '')
-  return { uploadUrl, url: `${base}/${key}` }
+  return { uploadUrl, key }
 }

@@ -5,7 +5,7 @@ import api, { errorMessage } from '../../lib/api'
 import { money } from '../../lib/format'
 import { ErrorState, Modal, ProductImage, Spinner } from '../../components/ui'
 
-const emptyForm = { name: '', description: '', price: '', stock: '', category: '', imageUrl: '' }
+const emptyForm = { name: '', description: '', price: '', stock: '', category: '', imageUrl: '', imageKey: '' }
 
 function ProductForm({ initial, onSaved, onCancel }) {
   const [form, setForm] = useState(
@@ -17,6 +17,7 @@ function ProductForm({ initial, onSaved, onCancel }) {
           stock: String(initial.stock),
           category: initial.category,
           imageUrl: initial.imageUrl || '',
+          imageKey: initial.imageKey || '',
         }
       : emptyForm,
   )
@@ -46,7 +47,7 @@ function ProductForm({ initial, onSaved, onCancel }) {
       const { data } = await api.post('/api/admin/uploads/image', { contentType: file.type, size: file.size })
       const put = await fetch(data.uploadUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file })
       if (!put.ok) throw new Error('upload failed')
-      setForm((f) => ({ ...f, imageUrl: data.url }))
+      setForm((f) => ({ ...f, imageUrl: '', imageKey: data.key }))
       toast.success('Image uploaded')
     } catch (err) {
       setError(err?.response ? errorMessage(err) : 'Could not upload the photo. Check your Cloudflare R2 CORS and public URL settings.')
@@ -67,6 +68,7 @@ function ProductForm({ initial, onSaved, onCancel }) {
       stock: Number.parseInt(form.stock, 10),
       category: form.category.trim(),
       imageUrl: form.imageUrl || null,
+      imageKey: form.imageKey || null,
     }
     try {
       if (initial) await api.put(`/api/admin/products/${initial.id}`, payload)

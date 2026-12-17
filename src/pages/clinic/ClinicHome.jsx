@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom'
-import { CalendarDays, Clock, ExternalLink, ListChecks, UserPlus, Users, UserCog } from 'lucide-react'
-import { FULL_CLINIC_URL } from '../../lib/links'
+import { CalendarDays, Clock, ListChecks, UserPlus, Users, UserCog } from 'lucide-react'
 import { useAuth, HR_ROLES } from '../../context/AuthContext'
 import { useApi } from '../../lib/useApi'
 import { Spinner } from '../../components/ui'
 import { useClinic } from './ClinicContext'
 import { PageHeader, Retry, prettyDay, timeIST } from './kit'
+import AdminDashboard from './AdminDashboard'
 
 function Stat({ label, value, to, tone = 'text-ink-900' }) {
   const body = (
@@ -27,9 +27,14 @@ function Action({ to, icon: Icon, label }) {
 }
 
 export default function ClinicHome() {
+  const { isSuperAdmin } = useAuth()
+  return isSuperAdmin ? <AdminDashboard /> : <StaffDashboard />
+}
+
+function StaffDashboard() {
   const { user, role, isClinicAdmin } = useAuth()
-  const { clinicId, clinicName } = useClinic()
-  const { data, loading, error, reload } = useApi('/api/clinic/summary', { clinicId }, { enabled: Boolean(clinicId) })
+  const { clinicId, clinicScope, clinicName, allClinics } = useClinic()
+  const { data, loading, error, reload } = useApi('/api/clinic/summary', { clinicId: clinicScope || undefined })
 
   if (loading && !data) return <Spinner label="Loading today..." />
   if (error && !data) return <Retry message={error} onRetry={reload} />
@@ -40,7 +45,7 @@ export default function ClinicHome() {
   return (
     <>
       <PageHeader title={`Hello, ${(user?.name || '').split(' ')[0] || 'there'}`} />
-      <p className="-mt-3 mb-4 text-sm text-ink-500">{clinicName()} · {prettyDay(data.date)}</p>
+      <p className="-mt-3 mb-4 text-sm text-ink-500">{allClinics ? 'All clinics' : clinicName()} · {prettyDay(data.date)}</p>
 
       {HR_ROLES.includes(role) && (
         <Link to="/clinic/attendance" className="card mb-4 flex items-center justify-between gap-3 p-4">
@@ -80,15 +85,6 @@ export default function ClinicHome() {
         {isClinicAdmin && <Action to="/clinic/staff" icon={UserCog} label="Add staff" />}
       </div>
 
-      {FULL_CLINIC_URL && (
-        <a href={FULL_CLINIC_URL} target="_blank" rel="noopener noreferrer" className="card mt-6 flex items-center justify-between gap-3 border-primary p-4">
-          <div>
-            <p className="font-semibold text-primary">Open the full clinic system</p>
-            <p className="mt-1 text-xs text-ink-500">Billing, treatment plans, prescriptions, lab, inventory, payroll, reports and settings. Same email and password.</p>
-          </div>
-          <ExternalLink size={20} className="shrink-0 text-primary" />
-        </a>
-      )}
     </>
   )
 }

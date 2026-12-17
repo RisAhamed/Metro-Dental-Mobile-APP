@@ -11,6 +11,7 @@ export function ClinicProvider({ children }) {
   const [info, setInfo] = useState(null)
   const [error, setError] = useState('')
   const [clinicId, setClinicIdState] = useState('')
+  const [allClinics, setAllClinics] = useState(false)
 
   const load = useCallback(() => {
     setError('')
@@ -23,7 +24,13 @@ export function ClinicProvider({ children }) {
           saved = localStorage.getItem(KEY) || ''
         } catch { /* storage unavailable */ }
         const ids = data.myClinicIds
-        setClinicIdState(ids.includes(saved) ? saved : ids.includes(data.primaryClinicId) ? data.primaryClinicId : ids[0] || '')
+        if (saved === 'all') {
+          setAllClinics(true)
+          setClinicIdState(data.primaryClinicId || ids[0] || '')
+        } else {
+          setAllClinics(false)
+          setClinicIdState(ids.includes(saved) ? saved : ids.includes(data.primaryClinicId) ? data.primaryClinicId : ids[0] || '')
+        }
       })
       .catch((e) => setError(errorMessage(e)))
   }, [])
@@ -36,15 +43,19 @@ export function ClinicProvider({ children }) {
     return {
       clinics,
       clinicId,
+      clinicScope: allClinics ? '' : clinicId,
+      allClinics,
       clinicName: (id = clinicId) => info?.clinics.find((c) => c.clinicId === id)?.name || id,
       setClinicId: (id) => {
-        setClinicIdState(id)
+        const universal = id === 'all'
+        setAllClinics(universal)
+        if (!universal) setClinicIdState(id)
         try {
           localStorage.setItem(KEY, id)
         } catch { /* storage unavailable */ }
       },
     }
-  }, [info, clinicId])
+  }, [info, clinicId, allClinics])
 
   if (error) return <div className="container-x py-16"><Retry message={error} onRetry={load} /></div>
   if (!info) return <Spinner label="Loading clinic..." />

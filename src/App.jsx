@@ -26,6 +26,7 @@ import AdminOrders from './pages/admin/AdminOrders'
 // Clinic screens are only for staff, so customers never download them.
 const ClinicLayout = lazy(() => import('./pages/clinic/ClinicLayout'))
 const ClinicHome = lazy(() => import('./pages/clinic/ClinicHome'))
+const ClinicOperations = lazy(() => import('./pages/clinic/ClinicOperations'))
 const Patients = lazy(() => import('./pages/clinic/Patients'))
 const PatientNew = lazy(() => import('./pages/clinic/PatientNew'))
 const PatientDetail = lazy(() => import('./pages/clinic/PatientDetail'))
@@ -39,11 +40,15 @@ const PatientEdit = lazy(() => import('./pages/clinic/PatientEdit'))
 const VisitForm = lazy(() => import('./pages/clinic/VisitForm'))
 const RxForm = lazy(() => import('./pages/clinic/RxForm'))
 const Lists = lazy(() => import('./pages/clinic/Lists'))
+const LabPortal = lazy(() => import('./pages/clinic/LabPortal'))
 
 export default function App() {
   return (
     <Suspense fallback={<Spinner label="Loading..." />}>
       <Routes>
+        <Route element={<RequireAuth />}>
+          <Route path="/lab-portal" element={<LabPortal />} />
+        </Route>
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="about" element={<About />} />
@@ -96,6 +101,7 @@ export default function App() {
             <Route path="attendance" element={<Attendance />} />
             <Route path="leaves" element={<Leaves />} />
             <Route path="lists" element={<Lists />} />
+            <Route path="operations/:module" element={<ClinicOperations />} />
             <Route path="account/*" element={<Account />} />
             <Route element={<RequireClinicAdmin />}>
               <Route path="staff" element={<Staff />} />

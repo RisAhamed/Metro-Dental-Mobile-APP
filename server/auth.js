@@ -69,6 +69,7 @@ export async function getUserFromRequest(req) {
   } else if (STAFF_ROLES.includes(role) || OTHER_CLINIC_ROLES.includes(role)) {
     if ((await clinicRowActive(userId)) !== true) role = 'DISABLED' // no row, switched off, or clinic tables missing
   }
+  if (meta.isActive === false) role = 'DISABLED'
 
   const known = new Set(CLINICS.map((c) => c.clinicId))
   const clinicIds = (Array.isArray(meta.clinicIds) ? meta.clinicIds : []).filter((id) => known.has(id))

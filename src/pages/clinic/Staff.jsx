@@ -33,7 +33,8 @@ function Password({ title, name, password, onClose }) {
 function AddModal({ onClose, onCreated }) {
   const { isSuperAdmin } = useAuth()
   const { clinics } = useClinic()
-  const [f, setF] = useState({ name: '', email: '', phone: '', role: 'RECEPTIONIST', clinicIds: clinics.slice(0, 1).map((c) => c.clinicId) })
+  const { data: labData } = useApi(isSuperAdmin ? '/api/clinic/operations/labs' : null)
+  const [f, setF] = useState({ name: '', email: '', phone: '', role: 'RECEPTIONIST', labId: '', clinicIds: clinics.slice(0, 1).map((c) => c.clinicId) })
   const [busy, setBusy] = useState(false)
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }))
   const toggle = (id) => setF((s) => ({ ...s, clinicIds: s.clinicIds.includes(id) ? s.clinicIds.filter((x) => x !== id) : [...s.clinicIds, id] }))
@@ -62,9 +63,17 @@ function AddModal({ onClose, onCreated }) {
             <option value="GENERAL_DOCTOR">Doctor</option>
             <option value="ASSISTANT_DOCTOR">Assistant doctor</option>
             {isSuperAdmin && <option value="CLINIC_ADMIN">Clinic admin</option>}
+            {isSuperAdmin && <option value="LAB_TECHNICIAN">Lab technician</option>}
           </select>
         </Field>
-        <div>
+        {f.role === 'LAB_TECHNICIAN' ? (
+          <Field label="Assigned lab *">
+            <select className="input" value={f.labId} onChange={set('labId')} required>
+              <option value="">Select an active lab</option>
+              {(labData?.labs || []).map((lab) => <option key={lab.id} value={lab.id}>{lab.name}</option>)}
+            </select>
+          </Field>
+        ) : <div>
           <span className="label">Works at *</span>
           <div className="flex flex-wrap gap-3">
             {clinics.map((c) => (
@@ -74,8 +83,8 @@ function AddModal({ onClose, onCreated }) {
               </label>
             ))}
           </div>
-        </div>
-        <button className="btn-primary w-full" disabled={busy || f.clinicIds.length === 0}>{busy ? 'Creating...' : 'Create account'}</button>
+        </div>}
+        <button className="btn-primary w-full" disabled={busy || (f.role === 'LAB_TECHNICIAN' ? !f.labId : f.clinicIds.length === 0)}>{busy ? 'Creating...' : 'Create account'}</button>
       </form>
     </Modal>
   )
@@ -125,11 +134,11 @@ export default function Staff() {
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{s.name}</p>
                   <p className="truncate text-xs text-ink-500">{s.email}</p>
-                  <p className="text-xs text-ink-500">{ROLE_LABELS[s.role] || s.role} · {s.clinicIds.map((id) => clinicName(id)).join(', ')}</p>
+                  <p className="text-xs text-ink-500">{ROLE_LABELS[s.role] || s.role} · {s.labId || s.clinicIds.map((id) => clinicName(id)).join(', ')}</p>
                 </div>
                 <Badge tone={s.isActive ? 'green' : 'gray'}>{s.isActive ? 'Active' : 'Off'}</Badge>
               </div>
-              {s.role !== 'LAB_TECHNICIAN' && s.role !== 'VENDOR' && (
+              {s.role !== 'VENDOR' && (
                 <div className="mt-3 flex gap-2">
                   <button className="btn-outline btn-sm flex-1" disabled={busy === s.id} onClick={() => toggleActive(s)}>{s.isActive ? 'Switch off' : 'Switch on'}</button>
                   <button className="btn-ghost btn-sm" disabled={busy === s.id} onClick={() => reset(s)}>Reset password</button>

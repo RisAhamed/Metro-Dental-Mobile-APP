@@ -13,11 +13,11 @@ export function useApi(path, params = {}, { enabled = true } = {}) {
   useEffect(() => {
     if (!enabled) return undefined
     let off = false
-    setState((s) => ({ ...s, loading: true, error: '' }))
+    setState({ data: null, loading: true, error: '' })
     api
       .get(path, { params })
       .then((res) => !off && setState({ data: res.data, loading: false, error: '' }))
-      .catch((e) => !off && setState((s) => ({ ...s, loading: false, error: errorMessage(e) })))
+      .catch((e) => !off && setState({ data: null, loading: false, error: errorMessage(e) }))
     return () => {
       off = true
     }

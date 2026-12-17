@@ -1,16 +1,16 @@
 // Gives an EXISTING account (the person must have signed up in the app first) a role.
 //   npm run set-role -- owner@clinic.com SUPER_ADMIN
 //   npm run set-role -- shop@clinic.com SHOP_ADMIN
-//   npm run set-role -- admin@clinic.com CLINIC_ADMIN
+//   npm run set-role -- admin@clinic.com CLINIC_ADMIN clinic_a
 // Everything else (doctors, receptionists) is created inside the app by the Clinic Admin.
 import { createClerkClient } from '@clerk/backend'
 import pg from 'pg'
 
-const [email, role] = process.argv.slice(2)
+const [email, role, requestedClinic] = process.argv.slice(2)
 const ROLES = ['SUPER_ADMIN', 'SHOP_ADMIN', 'CLINIC_ADMIN']
 const CLINIC_IDS = ['clinic_a', 'clinic_b']
-if (!email || !ROLES.includes(role)) {
-  console.error(`Usage: npm run set-role -- <email> <${ROLES.join('|')}>`)
+if (!email || !ROLES.includes(role) || (requestedClinic && !CLINIC_IDS.includes(requestedClinic))) {
+  console.error(`Usage: npm run set-role -- <email> <${ROLES.join('|')}> [clinic_a|clinic_b]`)
   process.exit(1)
 }
 if (!process.env.CLERK_SECRET_KEY || !process.env.DATABASE_URL) {
@@ -31,8 +31,9 @@ if (primary?.verification?.status !== 'verified') {
   process.exit(1)
 }
 
+const clinicIds = role === 'SUPER_ADMIN' ? CLINIC_IDS : requestedClinic ? [requestedClinic] : CLINIC_IDS
 const publicMetadata = { role }
-if (role !== 'SHOP_ADMIN') Object.assign(publicMetadata, { clinicIds: CLINIC_IDS, primaryClinicId: CLINIC_IDS[0] })
+if (role !== 'SHOP_ADMIN') Object.assign(publicMetadata, { clinicIds, primaryClinicId: clinicIds[0] })
 await clerk.users.updateUserMetadata(cu.id, { publicMetadata })
 
 if (role !== 'SHOP_ADMIN') {
@@ -43,7 +44,7 @@ if (role !== 'SHOP_ADMIN') {
     `INSERT INTO users (uid, name, email, phone, role, primary_clinic_id, clinic_ids, is_active, created_by)
      VALUES ($1,$2,$3,'',$4,$5,$6,true,'set-role script')
      ON CONFLICT (uid) DO UPDATE SET role = EXCLUDED.role, is_active = true`,
-    [cu.id, name, email.toLowerCase(), role, CLINIC_IDS[0], CLINIC_IDS],
+    [cu.id, name, email.toLowerCase(), role, clinicIds[0], clinicIds],
   )
   await db.end()
 }

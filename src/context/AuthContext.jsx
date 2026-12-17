@@ -14,6 +14,7 @@ const NO_SCREENS_YET = ['LAB_TECHNICIAN', 'VENDOR']
 /** Where each kind of account lands after login. */
 export function homeFor(role) {
   if (role === 'SHOP_ADMIN') return '/admin'
+  if (role === 'LAB_TECHNICIAN') return '/lab-portal'
   if (CLINIC_STAFF_ROLES.includes(role) || NO_SCREENS_YET.includes(role) || role === 'DISABLED') return '/clinic'
   return '/'
 }

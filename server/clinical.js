@@ -1,6 +1,6 @@
 import { db, tx } from './db.js'
 import { ApiError, bad, clean, PHONE_RE } from './util.js'
-import { assertClinic, nextId } from './clinic.js'
+import { assertClinic, assertRecordClinic, nextId } from './clinic.js'
 
 /**
  * Clinical side (Phase 2): patient edit, clinical notes, visits, prescriptions, drugs, templates.
@@ -159,6 +159,7 @@ export async function noteCreate(user, patientId, body) {
 }
 
 export async function noteUpdate(user, noteId, body) {
+  await assertRecordClinic(user, 'clinical_notes', 'note_id', noteId)
   const doctor = body.doctorId ? await resolveDoctor(db, user, body.doctorId) : null
   const { rowCount } = await db.query(
     `UPDATE clinical_notes SET
@@ -173,7 +174,8 @@ export async function noteUpdate(user, noteId, body) {
   return { success: true }
 }
 
-export async function noteDelete(noteId) {
+export async function noteDelete(user, noteId) {
+  await assertRecordClinic(user, 'clinical_notes', 'note_id', noteId)
   const { rowCount } = await db.query('DELETE FROM clinical_notes WHERE note_id = $1', [noteId])
   if (!rowCount) throw new ApiError(404, 'Note not found')
   return { __status: 204 }
@@ -283,27 +285,31 @@ export async function rxCreate(user, patientId, body) {
 }
 
 export async function rxUpdate(user, id, body) {
+  await assertRecordClinic(user, 'prescriptions', 'prescription_id', id)
   const meds = medicines(body)
   const doctor = body.doctorId ? await resolveDoctor(db, user, body.doctorId) : null
   const { rowCount } = await db.query(
     `UPDATE prescriptions SET date = COALESCE($2, date), doctor_id = COALESCE($3, doctor_id), doctor_name = COALESCE($4, doctor_name),
-       drugs = $5::jsonb, medicines = $6::jsonb, notes = $7, updated_at = now()
+         drugs = $5::jsonb, medicines = $6::jsonb, notes = $7,
+         has_digital_signature = COALESCE($8, has_digital_signature), updated_at = now()
      WHERE prescription_id = $1`,
-    [id, dateOrNull(body.date), doctor?.id || null, doctor?.name || null, JSON.stringify(legacyDrugs(meds)), JSON.stringify(meds), text(body.notes, 2000)],
+    [id, dateOrNull(body.date), doctor?.id || null, doctor?.name || null, JSON.stringify(legacyDrugs(meds)), JSON.stringify(meds), text(body.notes, 2000), typeof body.hasDigitalSignature === 'boolean' ? body.hasDigitalSignature : null],
   )
   if (!rowCount) throw new ApiError(404, 'Prescription not found')
   return { success: true }
 }
 
-export async function rxDelete(id) {
+export async function rxDelete(user, id) {
+  await assertRecordClinic(user, 'prescriptions', 'prescription_id', id)
   const { rowCount } = await db.query('DELETE FROM prescriptions WHERE prescription_id = $1', [id])
   if (!rowCount) throw new ApiError(404, 'Prescription not found')
   return { __status: 204 }
 }
 
 // ===================================================================== prescription templates
-export async function templatesList({ query }) {
+export async function templatesList({ user, query }) {
   if (!query.clinicId) throw bad('clinicId is required')
+  assertClinic(user, query.clinicId)
   const { rows } = await db.query(
     `SELECT template_id, name, description, created_by, created_by_name, medicines, notes
      FROM prescription_templates WHERE clinic_id = $1 AND is_active ORDER BY updated_at DESC LIMIT 100`,
@@ -327,6 +333,7 @@ export async function templateCreate(user, body) {
 }
 
 export async function templateDelete(user, id) {
+  await assertRecordClinic(user, 'prescription_templates', 'template_id', id)
   const { rows } = await db.query('SELECT created_by FROM prescription_templates WHERE template_id = $1 AND is_active', [id])
   if (!rows[0]) throw new ApiError(404, 'Template not found')
   const mine = user.role === 'GENERAL_DOCTOR' && rows[0].created_by === user.id
@@ -392,6 +399,7 @@ export async function visitCreate(user, body) {
 }
 
 export async function visitUpdate(user, id, body) {
+  await assertRecordClinic(user, 'visits', 'visit_id', id)
   if (body.visitType && !VISIT_TYPES.includes(body.visitType)) throw bad('Invalid visit type')
   if (body.status && !VISIT_STATUSES.includes(body.status)) throw bad('Invalid status')
   // billing columns (cost, amount paid, payments) and attached files are NOT touched here

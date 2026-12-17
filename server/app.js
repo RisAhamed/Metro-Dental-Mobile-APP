@@ -5,6 +5,11 @@ import * as clinic from './clinic.js'
 import * as clinical from './clinical.js'
 import * as lists from './lists.js'
 import * as files from './files.js'
+import * as operations from './operations.js'
+import * as payrollService from './payroll-service.js'
+import * as labService from './lab-service.js'
+import * as poService from './purchase-order-service.js'
+import * as corrections from './hr-corrections.js'
 import { createImageUpload } from './r2.js'
 import { verifyWebhookSignature } from './razorpay.js'
 import { allowed } from './roles.js'
@@ -89,6 +94,9 @@ const routes = [
 
   ['GET', /^\/api\/clinic\/attendance\/today$/, 'clinic_staff', ({ user }) => clinic.attendanceToday(user)],
   ['POST', /^\/api\/clinic\/attendance\/clock$/, 'clinic_staff', ({ user, body }) => clinic.attendanceClock(user, body)],
+  ['GET', /^\/api\/clinic\/attendance-corrections$/, 'clinic_staff', ({ user, query }) => corrections.list(user, query)],
+  ['POST', /^\/api\/clinic\/attendance-corrections$/, 'clinic_staff', ({ user, body }) => corrections.create(user, body)],
+  ['PUT', /^\/api\/clinic\/attendance-corrections\/([^/]+)$/, 'clinic_admin', ({ user, m, body }) => corrections.review(user, m[1], body)],
 
   ['GET', /^\/api\/clinic\/leaves$/, 'clinic_staff', ({ user, query }) => clinic.leavesList(user, { query })],
   ['POST', /^\/api\/clinic\/leaves$/, 'clinic_staff', ({ user, body }) => clinic.leaveCreate(user, body)],
@@ -100,7 +108,7 @@ const routes = [
   ['GET', /^\/api\/clinic\/patients\/([^/]+)\/notes$/, 'clinic_staff', ({ m }) => clinical.notesList(m[1])],
   ['POST', /^\/api\/clinic\/patients\/([^/]+)\/notes$/, 'clinical', ({ user, m, body }) => clinical.noteCreate(user, m[1], body)],
   ['PUT', /^\/api\/clinic\/notes\/([^/]+)$/, 'clinical', ({ user, m, body }) => clinical.noteUpdate(user, m[1], body)],
-  ['DELETE', /^\/api\/clinic\/notes\/([^/]+)$/, 'clinical', ({ m }) => clinical.noteDelete(m[1])],
+  ['DELETE', /^\/api\/clinic\/notes\/([^/]+)$/, 'clinical', ({ user, m }) => clinical.noteDelete(user, m[1])],
 
   ['GET', /^\/api\/clinic\/note-lookups$/, 'clinic_staff', ({ query }) => clinical.lookupsList({ query })],
   ['POST', /^\/api\/clinic\/note-lookups$/, 'clinic_staff', ({ user, body }) => clinical.lookupCreate(user, body)],
@@ -110,9 +118,9 @@ const routes = [
   ['GET', /^\/api\/clinic\/patients\/([^/]+)\/prescriptions$/, 'clinic_staff', ({ m }) => clinical.rxList(m[1])],
   ['POST', /^\/api\/clinic\/patients\/([^/]+)\/prescriptions$/, 'clinical', ({ user, m, body }) => clinical.rxCreate(user, m[1], body)],
   ['PUT', /^\/api\/clinic\/prescriptions\/([^/]+)$/, 'clinical', ({ user, m, body }) => clinical.rxUpdate(user, m[1], body)],
-  ['DELETE', /^\/api\/clinic\/prescriptions\/([^/]+)$/, 'super_admin', ({ m }) => clinical.rxDelete(m[1])],
+  ['DELETE', /^\/api\/clinic\/prescriptions\/([^/]+)$/, 'super_admin', ({ user, m }) => clinical.rxDelete(user, m[1])],
 
-  ['GET', /^\/api\/clinic\/prescription-templates$/, 'clinic_staff', ({ query }) => clinical.templatesList({ query })],
+  ['GET', /^\/api\/clinic\/prescription-templates$/, 'clinic_staff', ({ user, query }) => clinical.templatesList({ user, query })],
   ['POST', /^\/api\/clinic\/prescription-templates$/, 'clinical', ({ user, body }) => clinical.templateCreate(user, body)],
   ['DELETE', /^\/api\/clinic\/prescription-templates\/([^/]+)$/, 'clinical', ({ user, m }) => clinical.templateDelete(user, m[1])],
 
@@ -126,7 +134,56 @@ const routes = [
   ['POST', /^\/api\/clinic\/patients\/([^/]+)\/files\/presign$/, 'clinic_staff', ({ user, m, body }) => files.filePresign(user, m[1], body)],
   ['POST', /^\/api\/clinic\/patients\/([^/]+)\/files$/, 'clinic_staff', ({ user, m, body }) => files.fileRegister(user, m[1], body)],
   ['GET', /^\/api\/clinic\/files\/([^/]+)\/url$/, 'clinic_staff', ({ m }) => files.fileUrl(m[1])],
-  ['DELETE', /^\/api\/clinic\/files\/([^/]+)$/, 'clinical', ({ m }) => files.fileDelete(m[1])],
+  ['DELETE', /^\/api\/clinic\/files\/([^/]+)$/, 'clinical', ({ user, m }) => files.fileDelete(user, m[1])],
+
+  // ---------------- clinic: operations workspace ----------------
+  ['GET', /^\/api\/clinic\/admin-dashboard$/, 'super_admin', ({ user, query }) => operations.adminDashboard(user, { query })],
+  ['GET', /^\/api\/clinic\/patients\/([^/]+)\/timeline$/, 'clinic_staff', ({ m }) => operations.patientTimeline(m[1])],
+  ['GET', /^\/api\/clinic\/patients\/([^/]+)\/sections\/([a-z-]+)$/, 'clinic_staff', ({ m }) => operations.patientSection(m[1], m[2])],
+  ['GET', /^\/api\/clinic\/operations\/overview$/, 'clinic_staff', ({ user, query }) => operations.overview(user, { query })],
+  ['GET', /^\/api\/clinic\/operations\/treatment-plans$/, 'clinic_staff', ({ user, query }) => operations.treatmentPlans(user, { query })],
+  ['POST', /^\/api\/clinic\/operations\/treatment-plans$/, 'clinical', ({ user, body }) => operations.saveTreatmentPlan(user, body)],
+  ['PUT', /^\/api\/clinic\/operations\/treatment-plans\/([^/]+)$/, 'clinical', ({ user, m, body }) => operations.saveTreatmentPlan(user, body, m[1])],
+  ['POST', /^\/api\/clinic\/operations\/treatment-plans\/([^/]+)\/procedure-status$/, 'clinical', ({ user, m, body }) => operations.updateProcedureStatus(user, m[1], body)],
+  ['POST', /^\/api\/clinic\/operations\/treatment-plans\/([^/]+)\/payment$/, 'clinical', ({ user, m, body }) => operations.recordPlanPayment(user, m[1], body)],
+  ['POST', /^\/api\/clinic\/operations\/treatment-plans\/([^/]+)\/invoice$/, 'clinical', ({ user, m, body }) => operations.invoiceFromPlan(user, m[1], body)],
+  ['POST', /^\/api\/clinic\/operations\/invoices\/([^/]+)\/payment$/, 'clinical', ({ user, m, body }) => operations.recordInvoicePayment(user, m[1], body)],
+  ['GET', /^\/api\/clinic\/operations\/invoices$/, 'clinic_staff', ({ user, query }) => operations.invoices(user, { query })],
+  ['GET', /^\/api\/clinic\/operations\/lab-orders$/, 'clinic_staff', ({ user, query }) => operations.labOrders(user, { query })],
+  ['POST', /^\/api\/clinic\/operations\/lab-orders$/, 'clinical', ({ user, body }) => operations.createLabOrder(user, body)],
+  ['GET', /^\/api\/clinic\/operations\/lab-orders\/([^/]+)$/, 'clinic_staff', ({ user, m }) => operations.labOrderDetail(user, m[1])],
+  ['PUT', /^\/api\/clinic\/operations\/lab-orders\/([^/]+)$/, 'clinical', ({ user, m, body }) => operations.updateLabOrder(user, m[1], body)],
+  ['POST', /^\/api\/clinic\/operations\/lab-orders\/([^/]+)\/issues$/, 'clinical', ({ user, m, body }) => operations.reportLabIssue(user, m[1], body)],
+  ['POST', /^\/api\/clinic\/operations\/labs$/, 'clinic_admin', ({ user, body }) => operations.createLab(user, body)],
+  ['GET', /^\/api\/clinic\/operations\/labs$/, 'super_admin', () => labService.directory()],
+  ['GET', /^\/api\/lab-portal\/orders$/, 'lab_tech', ({ user }) => labService.portalOrders(user)],
+  ['POST', /^\/api\/lab-portal\/orders\/([^/]+)\/complete-stage$/, 'lab_tech', ({ user, m, body }) => labService.completeStage(user, m[1], body)],
+  ['POST', /^\/api\/lab-portal\/orders\/([^/]+)\/issues\/([^/]+)\/resolve$/, 'lab_tech', ({ user, m, body }) => labService.resolveIssue(user, m[1], m[2], body)],
+  ['GET', /^\/api\/clinic\/operations\/lab-orders\/([^/]+)\/billing$/, 'clinical', ({ user, m }) => labService.billingDetail(user, m[1])],
+  ['POST', /^\/api\/clinic\/operations\/lab-orders\/([^/]+)\/billing$/, 'clinic_admin', ({ user, m, body }) => labService.updateBilling(user, m[1], body)],
+  ['GET', /^\/api\/clinic\/operations\/inventory$/, 'clinic_staff', ({ user, query }) => operations.inventory(user, { query })],
+  ['POST', /^\/api\/clinic\/operations\/inventory$/, 'clinic_admin', ({ user, body }) => operations.createInventory(user, body)],
+  ['PUT', /^\/api\/clinic\/operations\/inventory\/([^/]+)$/, 'clinic_admin', ({ user, m, body }) => operations.updateInventory(user, m[1], body)],
+  ['POST', /^\/api\/clinic\/operations\/inventory\/([^/]+)\/consume$/, 'clinic_staff', ({ user, m, body }) => operations.consumeInventory(user, m[1], body)],
+  ['GET', /^\/api\/clinic\/operations\/vendors$/, 'clinic_staff', ({ user, query }) => operations.vendors(user, { query })],
+  ['POST', /^\/api\/clinic\/operations\/vendors$/, 'clinic_admin', ({ user, body }) => operations.createVendor(user, body)],
+  ['PUT', /^\/api\/clinic\/operations\/vendors\/([^/]+)$/, 'clinic_admin', ({ user, m, body }) => operations.updateVendor(user, m[1], body)],
+  ['GET', /^\/api\/clinic\/operations\/purchases$/, 'clinic_staff', ({ user, query }) => operations.purchases(user, { query })],
+  ['POST', /^\/api\/clinic\/operations\/purchases$/, 'clinic_admin', ({ user, body }) => operations.createPurchase(user, body)],
+  ['GET', /^\/api\/clinic\/operations\/purchases\/([^/]+)$/, 'clinic_admin', ({ user, m }) => operations.purchaseDetail(user, m[1])],
+  ['POST', /^\/api\/clinic\/operations\/purchases\/([^/]+)\/payment$/, 'clinic_admin', ({ user, m, body }) => operations.payPurchase(user, m[1], body)],
+  ['GET', /^\/api\/clinic\/operations\/purchase-orders$/, 'clinic_staff', ({ user, query }) => poService.listOrders(user, query)],
+  ['POST', /^\/api\/clinic\/operations\/purchase-orders$/, 'clinic_admin', ({ user, body }) => poService.createOrder(user, body)],
+  ['POST', /^\/api\/clinic\/operations\/purchase-orders\/([^/]+)\/action$/, 'clinic_admin', ({ user, m, body }) => poService.orderAction(user, m[1], body)],
+  ['GET', /^\/api\/clinic\/operations\/notifications$/, 'clinic_staff', ({ user, query }) => operations.notifications(user, { query })],
+  ['PUT', /^\/api\/clinic\/operations\/notifications\/([^/]+)\/read$/, 'clinic_staff', ({ user, m }) => operations.markNotificationRead(user, m[1])],
+  ['GET', /^\/api\/clinic\/operations\/reports$/, 'super_admin', ({ user, query }) => operations.report(user, { query })],
+  ['GET', /^\/api\/clinic\/operations\/payroll$/, 'clinic_staff', ({ user, query }) => operations.payroll(user, { query })],
+  ['POST', /^\/api\/clinic\/operations\/payroll\/incentives$/, 'super_admin', ({ user, body }) => payrollService.createIncentive(user, body)],
+  ['POST', /^\/api\/clinic\/operations\/payroll\/calculate-day$/, 'super_admin', ({ user, body }) => payrollService.calculateDay(user, body)],
+  ['POST', /^\/api\/clinic\/operations\/payroll\/generate$/, 'super_admin', ({ user, body }) => payrollService.generateMonthly(user, body)],
+  ['GET', /^\/api\/clinic\/operations\/settings$/, 'clinic_admin', ({ user, query }) => operations.settings(user, { query })],
+  ['PUT', /^\/api\/clinic\/operations\/settings\/([^/]+)$/, 'clinic_admin', ({ user, m, body }) => operations.updateSettings(user, m[1], body)],
 
   // ---------------- clinic: pick-lists (conditions, referral sources, procedures ...) ----------------
   ['GET', /^\/api\/clinic\/lists$/, 'clinic_staff', async () => lists.listCatalog()],

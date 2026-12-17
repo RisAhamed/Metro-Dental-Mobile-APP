@@ -6,6 +6,7 @@ import { useAuth, HR_ROLES } from '../../context/AuthContext'
 import { Spinner } from '../../components/ui'
 import { useClinic } from './ClinicContext'
 import { Badge, Empty, PageHeader, Retry, ROLE_LABELS, addDays, prettyDay, timeIST, todayIST } from './kit'
+import AttendanceCorrections from './AttendanceCorrections'
 
 const TONE = { PRESENT: 'green', HALF_DAY: 'amber', ON_LEAVE: 'blue', ABSENT: 'red' }
 const LABEL = { PRESENT: 'Present', HALF_DAY: 'Half day', ON_LEAVE: 'On leave', ABSENT: 'Absent' }
@@ -82,11 +83,16 @@ function Team({ clinicId }) {
 export default function Attendance() {
   const { role, isClinicAdmin } = useAuth()
   const { clinicId, clinicName } = useClinic()
+  const [view, setView] = useState('attendance')
   return (
     <>
       <PageHeader title="Attendance" />
-      {HR_ROLES.includes(role) && <MyDay clinicId={clinicId} clinicName={clinicName()} />}
-      {isClinicAdmin && <Team clinicId={clinicId} />}
+      <div className="mb-4 flex gap-2">{[['attendance', 'Attendance'], ['corrections', 'Corrections']].map(([key, label]) =>
+        <button key={key} className={view === key ? 'btn-primary btn-sm' : 'btn-outline btn-sm'} onClick={() => setView(key)}>{label}</button>)}</div>
+      {view === 'corrections' ? <AttendanceCorrections /> : <>
+        {HR_ROLES.includes(role) && <MyDay clinicId={clinicId} clinicName={clinicName()} />}
+        {isClinicAdmin && <Team clinicId={clinicId} />}
+      </>}
     </>
   )
 }

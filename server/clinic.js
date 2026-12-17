@@ -52,6 +52,13 @@ export function assertClinic(user, clinicId) {
   if (!myClinics(user).includes(clinicId)) throw new ApiError(403, 'You do not have access to this clinic')
 }
 
+// Call with fixed server-owned table and column names only.
+export async function assertRecordClinic(user, table, key, id, connection = db) {
+  const { rows } = await connection.query(`SELECT clinic_id FROM ${table} WHERE ${key}=$1`, [id])
+  if (!rows[0]) throw new ApiError(404, 'Record not found')
+  assertClinic(user, rows[0].clinic_id)
+}
+
 /** Counter-based ids (P-00001, APT-00001 ...) - identical to the desktop app so numbers never clash. */
 export async function nextId(c, key, prefix, pad = 5) {
   const { rows } = await c.query(
@@ -176,6 +183,10 @@ const BLOOD_GROUPS = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'A1+', '
 export async function patientsList({ query, user }) {
   const where = []
   const params = []
+  if (query.group) {
+    params.push(String(query.group).slice(0, 120))
+    where.push(`$${params.length} = ANY("groups")`)
+  }
   if (query.clinicId) {
     assertClinic(user, query.clinicId)
     params.push(query.clinicId)
@@ -290,7 +301,6 @@ export async function patientGet(user, id) {
     [id],
   )
   if (!rows.length) throw new ApiError(404, 'Patient not found')
-  assertClinic(user, rows[0].registered_clinic_id)
   const appts = await db.query(
     `SELECT appointment_id, appointment_date, doctor_name, status, planned_procedures, clinic_id
      FROM appointments WHERE patient_id = $1 ORDER BY appointment_date DESC LIMIT 10`,
@@ -651,12 +661,12 @@ export async function staffList(user) {
     where += ` AND clinic_ids && $1::text[]`
   }
   const { rows } = await db.query(
-    `SELECT uid, name, email, phone, role, primary_clinic_id, clinic_ids, is_active, created_at
+    `SELECT uid, name, email, phone, role, primary_clinic_id, clinic_ids, lab_id, is_active, created_at
      FROM users WHERE ${where} ORDER BY is_active DESC, name`,
     params,
   )
   return { staff: rows.map((r) => ({ id: r.uid, name: r.name, email: r.email, phone: r.phone, role: r.role,
-    primaryClinicId: r.primary_clinic_id, clinicIds: r.clinic_ids, isActive: r.is_active, createdAt: r.created_at })) }
+    primaryClinicId: r.primary_clinic_id, clinicIds: r.clinic_ids || [], labId: r.lab_id, isActive: r.is_active, createdAt: r.created_at })) }
 }
 
 export async function staffCreate(actor, body) {
@@ -668,21 +678,23 @@ export async function staffCreate(actor, body) {
   if (!EMAIL_RE.test(email)) throw bad('Please enter a valid email address')
   if (phone && !PHONE_RE.test(phone)) throw bad('Please enter a valid phone number')
 
-  const creatable = actor.role === 'SUPER_ADMIN' ? [...CREATABLE_BY_CLINIC_ADMIN, 'CLINIC_ADMIN'] : CREATABLE_BY_CLINIC_ADMIN
+  const creatable = actor.role === 'SUPER_ADMIN' ? [...CREATABLE_BY_CLINIC_ADMIN, 'CLINIC_ADMIN', 'LAB_TECHNICIAN'] : CREATABLE_BY_CLINIC_ADMIN
   if (!creatable.includes(role)) throw new ApiError(403, 'You cannot create this type of account')
 
-  const clinicIds = Array.isArray(body.clinicIds) ? [...new Set(body.clinicIds)] : []
-  if (!clinicIds.length || clinicIds.some((id) => !CLINICS.some((c) => c.clinicId === id))) throw bad('Please choose at least one clinic')
+  const labId = role === 'LAB_TECHNICIAN' ? clean(body.labId) : null
+  if (role === 'LAB_TECHNICIAN' && (!labId || !(await db.query('SELECT 1 FROM labs WHERE lab_id=$1 AND is_active', [labId])).rowCount)) throw bad('Please select an active lab')
+  const clinicIds = role === 'LAB_TECHNICIAN' ? [] : Array.isArray(body.clinicIds) ? [...new Set(body.clinicIds)] : []
+  if ((role !== 'LAB_TECHNICIAN' && !clinicIds.length) || clinicIds.some((id) => !CLINICS.some((c) => c.clinicId === id))) throw bad('Please choose at least one clinic')
   if (clinicIds.some((id) => !myClinics(actor).includes(id))) throw new ApiError(403, 'You can only add staff to your own clinics')
-  const primaryClinicId = clinicIds.includes(body.primaryClinicId) ? body.primaryClinicId : clinicIds[0]
+  const primaryClinicId = clinicIds.includes(body.primaryClinicId) ? body.primaryClinicId : clinicIds[0] || null
 
   if (DEMO_ENABLED) {
     if ((await db.query('SELECT 1 FROM users WHERE email = $1', [email])).rowCount) throw new ApiError(409, `A user with email ${email} already exists.`)
     const uid = `demo_${crypto.randomBytes(4).toString('hex')}`
     await db.query(
-      `INSERT INTO users (uid, name, email, phone, role, primary_clinic_id, clinic_ids, is_active, created_by)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,true,$8)`,
-      [uid, name, email, phone || '', role, primaryClinicId, clinicIds, actor.id],
+      `INSERT INTO users (uid, name, email, phone, role, primary_clinic_id, clinic_ids, is_active, created_by, lab_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,true,$8,$9)`,
+      [uid, name, email, phone || '', role, primaryClinicId, clinicIds, actor.id, labId],
     )
     return { __status: 201, data: { id: uid, tempPassword: DEMO_NOTE } }
   }
@@ -698,7 +710,7 @@ export async function staffCreate(actor, body) {
   try {
     created = await clerkClient.users.createUser({
       emailAddress: [email], password, firstName, lastName: rest.join(' ') || undefined,
-      publicMetadata: { role, clinicIds, primaryClinicId },
+      publicMetadata: { role, clinicIds, primaryClinicId, labId },
     })
   } catch (e) {
     throw new ApiError(422, clerkMessage(e, 'Could not create the account'))
@@ -706,9 +718,9 @@ export async function staffCreate(actor, body) {
 
   try {
     await db.query(
-      `INSERT INTO users (uid, name, email, phone, role, primary_clinic_id, clinic_ids, is_active, created_by)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,true,$8)`,
-      [created.id, name, email, phone || '', role, primaryClinicId, clinicIds, actor.id],
+      `INSERT INTO users (uid, name, email, phone, role, primary_clinic_id, clinic_ids, is_active, created_by, lab_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,true,$8,$9)`,
+      [created.id, name, email, phone || '', role, primaryClinicId, clinicIds, actor.id, labId],
     )
   } catch (e) {
     await clerkClient.users.deleteUser(created.id).catch(() => {}) // never leave a login without a clinic record

@@ -67,6 +67,26 @@
     @apply inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-muted-foreground;
   }
 
+  .clinic-shell {
+    font-family: "DM Sans", system-ui, sans-serif;
+  }
+  .clinic-shell h1, .clinic-shell h2, .clinic-shell h3, .clinic-shell h4 {
+    font-family: "DM Sans", system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
+  .clinic-shell .btn {
+    @apply rounded-md normal-case tracking-normal;
+  }
+  .clinic-shell .btn-primary {
+    @apply bg-blue-600 hover:bg-blue-700;
+  }
+  .clinic-shell .card {
+    @apply rounded-lg border-gray-200 bg-white shadow-sm;
+  }
+  .clinic-shell .input {
+    @apply rounded-md border-gray-300;
+  }
+
   /* ---- Metro marketing helpers ---- */
   .section-label {
     @apply text-xs uppercase tracking-[0.3em] text-muted-foreground;
@@ -98,4 +118,12 @@
 }
 .testimonial-track:hover {
   animation-play-state: paused;
+}
+
+.clinic-print-document { display: none; }
+@media print {
+  body > *:not(.clinic-print-document) { display: none !important; }
+  body > .clinic-print-document { display: block !important; color: #111; background: white; padding: 12mm; }
+  .clinic-print-document table { width: 100%; border-collapse: collapse; }
+  .clinic-print-document th, .clinic-print-document td { border-bottom: 1px solid #ccc; padding: 6px; text-align: left; }
 }

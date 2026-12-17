@@ -20,6 +20,7 @@ export const LISTS = {
   'patient-groups': { title: 'Patient groups', table: 'patient_groups', id: (n) => slug(n), upper: true, hardDelete: true, noActive: true },
   procedures: { title: 'Procedures', table: 'procedures_catalog', id: (n) => `proc_${n.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 30)}_${Date.now().toString().slice(-4)}`, adminOnly: true, extra: 'cost' },
   'appointment-categories': { title: 'Appointment categories', table: 'appointment_categories', id: (n) => slug(n), adminOnly: true, extra: 'color' },
+  'sunday-tasks': { title: 'Sunday tasks', table: 'sunday_tasks', id: (n) => 'task_' + slug(n), superOnly: true, extra: 'amount' },
 }
 
 const cfg = (key) => {
@@ -28,31 +29,32 @@ const cfg = (key) => {
   return c
 }
 const needAdmin = (user, c) => {
+  if (c.superOnly && user.role !== 'SUPER_ADMIN') throw new ApiError(403, 'Only the super admin can change this list')
   if (c.adminOnly && user.role !== 'CLINIC_ADMIN' && user.role !== 'SUPER_ADMIN') throw new ApiError(403, 'Only the clinic admin can change this list')
 }
-const select = (c) => `id, name${c.extra === 'cost' ? ', default_cost' : ''}${c.extra === 'color' ? ', color' : ''}${c.noActive ? '' : ', is_active'}`
+const select = (c) => `id, name${c.extra === 'cost' ? ', default_cost' : ''}${c.extra === 'color' ? ', color' : ''}${c.extra === 'amount' ? ', amount, description' : ''}${c.noActive ? '' : ', is_active'}`
 
-export const listCatalog = () => ({ lists: Object.entries(LISTS).map(([key, c]) => ({ key, title: c.title, adminOnly: Boolean(c.adminOnly), extra: c.extra || null })) })
+export const listCatalog = () => ({ lists: Object.entries(LISTS).map(([key, c]) => ({ key, title: c.title, adminOnly: Boolean(c.adminOnly || c.superOnly), superOnly: Boolean(c.superOnly), extra: c.extra || null })) })
 
 export async function listItems(key, { query, user }) {
   const c = cfg(key)
   const where = []
   const params = []
   if (!c.noActive && query.all !== 'true') where.push('is_active')
-  if (key === 'patient-groups') {
+  if (key === 'patient-groups' || key === 'procedures') {
     const clinicIds = user.role === 'SUPER_ADMIN' ? CLINICS.map((clinic) => clinic.clinicId) : user.clinicIds
     if (query.clinicId) {
       if (!clinicIds.includes(query.clinicId)) throw new ApiError(403, 'You do not have access to this clinic')
       params.push(query.clinicId)
-      where.push(`clinic_id = $${params.length}`)
+      where.push(key === 'procedures' ? `(clinic_id = $${params.length} OR clinic_id IS NULL)` : `clinic_id = $${params.length}`)
     } else if (user.role !== 'SUPER_ADMIN') {
       params.push(clinicIds)
-      where.push(`clinic_id = ANY($${params.length}::text[])`)
+      where.push(key === 'procedures' ? `(clinic_id = ANY($${params.length}::text[]) OR clinic_id IS NULL)` : `clinic_id = ANY($${params.length}::text[])`)
     }
   }
   const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : ''
   const { rows } = await db.query(`SELECT ${select(c)} FROM ${c.table} ${whereSql} ORDER BY name LIMIT 500`, params)
-  return { items: rows.map((r) => ({ id: r.id, name: r.name, isActive: c.noActive ? true : r.is_active, defaultCost: r.default_cost != null ? Number(r.default_cost) : undefined, color: r.color })) }
+  return { items: rows.map((r) => ({ id: r.id, name: r.name, isActive: c.noActive ? true : r.is_active, defaultCost: r.default_cost != null ? Number(r.default_cost) : undefined, color: r.color, amount: r.amount != null ? Number(r.amount) : undefined, description: r.description })) }
 }
 
 export async function listCreate(user, key, body) {
@@ -64,6 +66,12 @@ export async function listCreate(user, key, body) {
   const id = c.id(name)
   const cols = ['id', 'name']
   const vals = [id, name]
+  if (c.extra === 'amount') {
+    const amount = Number(body.amount ?? 250)
+    if (!Number.isFinite(amount) || amount < 0 || amount > 10000000) throw bad('Enter a valid amount')
+    cols.push('amount', 'description', 'created_by')
+    vals.push(amount, clean(body.description), user.id)
+  }
   if (c.table === 'file_tags' || c.table === 'patient_groups' || c.table === 'procedures_catalog' || c.table === 'appointment_categories') {
     const clinicId = clean(body.clinicId) || user.primaryClinicId
     const clinicIds = user.role === 'SUPER_ADMIN' ? CLINICS.map((clinic) => clinic.clinicId) : user.clinicIds
@@ -113,6 +121,14 @@ export async function listUpdate(user, key, id, body) {
     add('name', n)
   }
   if (body.isActive !== undefined && !c.noActive) add('is_active', body.isActive === true)
+  if (c.extra === 'amount') {
+    if (body.amount !== undefined) {
+      const amount = Number(body.amount)
+      if (!Number.isFinite(amount) || amount < 0 || amount > 10000000) throw bad('Enter a valid amount')
+      add('amount', amount)
+    }
+    if (body.description !== undefined) add('description', clean(body.description))
+  }
   if (c.extra === 'cost' && body.defaultCost !== undefined) {
     const cost = Number(body.defaultCost)
     if (!Number.isFinite(cost) || cost < 0 || cost > 10_000_000) throw bad('Please enter a valid cost')

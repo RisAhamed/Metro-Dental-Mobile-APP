@@ -32,6 +32,7 @@ const ACCESS = {
   clinic_staff: CLINIC_ROLES,
   clinic_admin: ['CLINIC_ADMIN', 'SUPER_ADMIN'],
   super_admin: ['SUPER_ADMIN'],
+  lab_tech: ['LAB_TECHNICIAN'],
 }
 
 /** access = 'public' | 'user' (any logged-in, active account) | one of the keys above */

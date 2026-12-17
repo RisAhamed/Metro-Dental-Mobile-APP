@@ -21,7 +21,7 @@ function UploadModal({ patientId, file, tags, clinicId, onClose, onDone }) {
     setBusy(true)
     try {
       // 1) get a short-lived upload link  2) send the file straight to storage  3) record it
-      const { data } = await api.post(`/api/clinic/patients/${encodeURIComponent(patientId)}/files/presign`, { fileType: file.type, fileSize: file.size, fileName: file.name })
+      const { data } = await api.post(`/api/clinic/patients/${encodeURIComponent(patientId)}/files/presign`, { fileType: file.type, fileSize: file.size, fileName: file.name, clinicId })
       let res
       try {
         res = await fetch(data.uploadUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file })

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Plus } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api, { errorMessage } from '../../lib/api'
@@ -12,12 +13,14 @@ function ItemModal({ list, item, onClose, onDone }) {
   const [name, setName] = useState(item?.name || '')
   const [cost, setCost] = useState(item?.defaultCost ?? 0)
   const [color, setColor] = useState(item?.color || '#6B7280')
+  const [amount, setAmount] = useState(item?.amount ?? 250)
+  const [description, setDescription] = useState(item?.description || '')
   const [busy, setBusy] = useState(false)
 
   const save = async () => {
     setBusy(true)
     try {
-      const body = { name, ...(list.extra === 'cost' ? { defaultCost: cost } : {}), ...(list.extra === 'color' ? { color } : {}) }
+      const body = { name, ...(list.extra === 'cost' ? { defaultCost: cost } : {}), ...(list.extra === 'color' ? { color } : {}), ...(list.extra === 'amount' ? { amount, description } : {}) }
       if (item) await api.put(`/api/clinic/lists/${list.key}/${encodeURIComponent(item.id)}`, body)
       else await api.post(`/api/clinic/lists/${list.key}`, body)
       toast.success('Saved')
@@ -33,6 +36,7 @@ function ItemModal({ list, item, onClose, onDone }) {
         <Field label="Name"><input className="input" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} autoFocus /></Field>
         {list.extra === 'cost' && <Field label="Default cost (Rs.)"><input className="input" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} /></Field>}
         {list.extra === 'color' && <Field label="Colour"><input type="color" className="input !h-12 !p-1" value={color} onChange={(e) => setColor(e.target.value)} /></Field>}
+        {list.extra === 'amount' && <><Field label="Incentive amount"><input className="input" type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field><Field label="Description"><input className="input" value={description} onChange={(e) => setDescription(e.target.value)} /></Field></>}
         <button className="btn-primary w-full" disabled={busy || !name.trim()} onClick={save}>{busy ? 'Saving...' : 'Save'}</button>
       </div>
     </Modal>
@@ -40,15 +44,17 @@ function ItemModal({ list, item, onClose, onDone }) {
 }
 
 export default function Lists() {
-  const { isClinicAdmin } = useAuth()
+  const { isClinicAdmin, isSuperAdmin } = useAuth()
   const catalog = useApi('/api/clinic/lists')
-  const [key, setKey] = useState('medical-conditions')
+  const [params, setParams] = useSearchParams()
+  const key = params.get('list') || 'medical-conditions'
+  const setKey = (value) => setParams({ list: value })
   const items = useApi(`/api/clinic/lists/${key}`, { all: 'true' })
   const [editing, setEditing] = useState(null) // 'new' | item
   const [confirm, setConfirm] = useState('')
 
   const list = catalog.data?.lists.find((l) => l.key === key)
-  const canEdit = list && (!list.adminOnly || isClinicAdmin)
+  const canEdit = list && (!list.superOnly || isSuperAdmin) && (!list.adminOnly || isClinicAdmin)
 
   const toggle = async (it) => {
     try {
@@ -73,7 +79,18 @@ export default function Lists() {
 
   return (
     <>
-      <PageHeader title="Lists" back="/clinic" action={canEdit && <button className="btn-primary btn-sm" onClick={() => setEditing('new')}><Plus size={14} /> Add</button>} />
+      <PageHeader title="Settings" back="/clinic" action={canEdit && <button className="btn-primary btn-sm" onClick={() => setEditing('new')}><Plus size={14} /> Add</button>} />
+      <div className="card mb-5 p-4">
+        <h2 className="font-semibold">Extensible lists</h2>
+        <p className="mb-3 text-sm text-gray-500">Manage the lookup values used across the clinic.</p>
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{catalog.data.lists.map((list) => <button key={list.key} onClick={() => setKey(list.key)} className={`rounded-lg border p-3 text-left text-sm font-medium ${key === list.key ? 'border-blue-300 bg-blue-50 text-blue-700' : 'border-gray-200'}`}>{list.title}</button>)}</div>
+      </div>
+      {isClinicAdmin && <div className="card mb-5 p-4"><h2 className="mb-2 font-semibold">Clinic administration</h2><div className="flex flex-wrap gap-3">
+        <Link className="text-blue-700" to="/clinic/operations/inventory">Inventory</Link>
+        <Link className="text-blue-700" to="/clinic/operations/vendors">Vendors</Link>
+        <Link className="text-blue-700" to="/clinic/operations/settings">Payroll settings</Link>
+        <Link className="text-blue-700" to="/clinic/staff">Users</Link>
+      </div></div>}
       <select className="input mb-4" value={key} onChange={(e) => setKey(e.target.value)} aria-label="Which list">
         {catalog.data.lists.map((l) => <option key={l.key} value={l.key}>{l.title}</option>)}
       </select>
@@ -90,6 +107,7 @@ export default function Lists() {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold">{it.name}</p>
                   {it.defaultCost !== undefined && <p className="text-xs text-ink-500">{money(it.defaultCost)}</p>}
+                  {it.amount !== undefined && <p className="text-xs text-ink-500">{money(it.amount)} {it.description}</p>}
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
