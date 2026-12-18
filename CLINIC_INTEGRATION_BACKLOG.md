@@ -825,3 +825,22 @@ See [Phase 5](PHASE_5_CLINIC_MIGRATION.md) for implementation details and verifi
 - [x] Limit daily calculation staff choices to eligible payroll roles and show doctor revenue only for doctors. Surface staff loading and error states.
 - [x] Add timezone regression coverage in `tests/payroll-weekday.test.js`.
 - [ ] Verify calculated daily and generated monthly payroll against authorized test records for each role.
+
+## Clinic list navigation — 18 December 2026
+
+- [x] Add server-side purchase-order paging and status filtering with stable ordering.
+- [x] Add inventory paging and searchable, paged item selectors for purchase and purchase-order forms.
+- [x] Page inventory and vendor purchase histories and notification lists.
+- [x] Add offline pagination, clinic-scope and filter tests.
+- [ ] Confirm populated screens and keyboard/touch navigation in authenticated sessions.
+- [ ] Complete full reference interaction comparison. The source mapping identifies implemented paths and does not certify every interaction.
+
+No database migration was applied for these changes. Existing migration requirements remain documented separately.
+
+## Patient groups and clinic navigation — 18 December 2026
+
+- [x] Compared the reference patient directory group manager and added inline create, rename and delete with clinic selection and pagination.
+- [x] Display group labels on patient cards and make group and medical-history pickers searchable across pages.
+- [x] Remove deleted group labels in the corresponding clinic transaction. Added scoped deletion and search tests.
+- [x] Correct the dashboard purchase-order link and sidebar selection for URLs with additional query parameters.
+- [ ] Full interaction parity for every reference screen still requires a complete source and authenticated UI comparison.

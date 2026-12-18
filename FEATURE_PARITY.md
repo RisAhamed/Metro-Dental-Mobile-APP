@@ -70,3 +70,5 @@ Patient section navigation in `PatientDetail.jsx` and `PatientSections.jsx` rema
 Payroll now exposes the role-specific salary breakdown and print/PDF action from both desktop and mobile record views in `PayrollWorkspace.jsx`, following the reference `hr/my-payroll/page.tsx` breakdown. Authenticated print behavior remains unverified.
 
 The source mappings and automated tests cover selected paths. Complete visual parity, populated legacy records, authenticated role sessions and external file access still require verification. Database migrations and deployment remain outside this integration task.
+
+Patient group management is available directly from the patient directory. Group and medical-history pickers support server-side search and pagination. The admin dashboard links purchase-order counts to purchase orders. Sidebar selection preserves the active view when additional query parameters are present.

@@ -21,7 +21,6 @@ export default function PatientEdit({ patientId, onSaved, onCancel } = {}) {
   const { data: p, loading, error, reload } = useApi(`/api/clinic/patients/${encodeURIComponent(id)}`)
   const referrals = useApi('/api/clinic/lists/referral-sources')
   const groupClinicId = p?.registered_clinic_id || clinicId
-  const groups = useApi('/api/clinic/lists/patient-groups', { clinicId: groupClinicId })
   const [f, setF] = useState(null)
   const [busy, setBusy] = useState(false)
   const [createdReferrals, setCreatedReferrals] = useState([])
@@ -165,8 +164,7 @@ export default function PatientEdit({ patientId, onSaved, onCancel } = {}) {
         <ChipInput label="Past diseases" value={f.pastDiseases} onChange={setList('pastDiseases')} placeholder="e.g. Diabetes" />
         <ChipInput label="Medical history" value={f.medicalHistory} onChange={setList('medicalHistory')} placeholder="e.g. Hypertension" />
         <BaselineVitalsFields value={f.baselineVitals} onChange={setList('baselineVitals')} />
-        {groups.error && !groups.data && <Retry message={groups.error} onRetry={groups.reload} />}
-        <PatientCatalogChips label="Groups" listKey="patient-groups" clinicId={groupClinicId} items={groups.data?.items} selected={f.groups} onChange={setList('groups')} />
+        <PatientCatalogChips label="Groups" listKey="patient-groups" clinicId={groupClinicId} selected={f.groups} onChange={setList('groups')} />
         <Field label="Medicines taken now"><textarea className="input" rows={2} maxLength={1000} value={f.previousMedicineIntake} onChange={set('previousMedicineIntake')} /></Field>
         <Field label="Other history"><textarea className="input" rows={2} maxLength={1000} value={f.otherHistory} onChange={set('otherHistory')} /></Field>
         <Field label="General notes"><textarea className="input" rows={2} maxLength={2000} value={f.generalNotes} onChange={set('generalNotes')} /></Field>

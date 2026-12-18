@@ -258,7 +258,7 @@ export async function patientsList({ query, user }, connection = db) {
   const offset = Math.min(Math.max(parseInt(query.offset, 10) || 0, 0), 10000000)
   const w = where.length ? `WHERE ${where.join(' AND ')}` : ''
   const list = await connection.query(
-    `SELECT patient_id, name, gender, age, primary_phone, registered_clinic_id, last_visit_date
+    `SELECT patient_id, name, gender, age, primary_phone, registered_clinic_id, last_visit_date, "groups" AS groups
      FROM patients ${w} ORDER BY last_visit_date DESC NULLS LAST, created_at DESC, patient_id DESC LIMIT ${limit} OFFSET ${offset}`,
     params,
   )

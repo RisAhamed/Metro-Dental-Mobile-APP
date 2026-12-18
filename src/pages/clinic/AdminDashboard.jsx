@@ -33,7 +33,7 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-6">{[
         ['Patients seen', d.seen, '/clinic/appointments?date=' + date], ['New registrations', d.registrations, '/clinic/patients'],
         ['Walk-ins', d.walk_ins, '/clinic/appointments?date=' + date], ['Revenue', money(d.inflows.total), '/clinic/operations/reports'],
-        ['Lab orders', d.lab_orders, '/clinic/operations/lab-orders'], ['Purchase orders', d.purchase_orders, '/clinic/operations/purchases'],
+        ['Lab orders', d.lab_orders, '/clinic/operations/lab-orders'], ['Purchase orders', d.purchase_orders, '/clinic/operations/purchase-orders'],
       ].map(([label, value, to], index) => { const Icon = icons[index]; return <Link key={label} to={to} className="card p-4"><div className="flex items-center justify-between gap-2"><p className="text-sm text-gray-500">{label}</p><span className={`rounded-full p-2 text-white ${cardColors[index]}`}><Icon size={18} /></span></div><p className="mt-2 text-2xl font-bold">{value}</p></Link> })}</div>
       <div className="grid gap-5 lg:grid-cols-[minmax(250px,1fr)_2fr]">
         <section className="card space-y-3 p-5"><h2 className="font-semibold">Expense Overview · {clinicScope ? clinicName() : 'All clinics'}</h2>

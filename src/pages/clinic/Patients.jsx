@@ -5,11 +5,15 @@ import { useApi } from '../../lib/useApi'
 import { Spinner } from '../../components/ui'
 import { useClinic } from './ClinicContext'
 import { Empty, Retry } from './kit'
+import SectionPagination from './SectionPagination'
+import PatientGroupManager from './PatientGroupManager'
 
 export default function Patients() {
   const { clinicScope, clinics } = useClinic()
   const [params, setParams] = useSearchParams()
   const [search, setSearch] = useState(params.get('search') || '')
+  const [groupPage, setGroupPage] = useState(1)
+  const [manageGroups, setManageGroups] = useState(false)
   const group = params.get('group') || ''
   const groupClinic = params.get('groupClinic') || ''
   const directoryClinic = params.get('patientClinic') || ''
@@ -27,7 +31,8 @@ export default function Patients() {
     }, 300)
     return () => window.clearTimeout(timer)
   }, [search, query, params, setParams])
-  const groups = useApi('/api/clinic/lists/patient-groups', { clinicId: clinicScope || undefined })
+  useEffect(() => { setGroupPage(1) }, [clinicScope])
+  const groups = useApi('/api/clinic/lists/patient-groups', { clinicId: clinicScope || undefined, page: groupPage })
   const allPatients = useApi('/api/clinic/patients', { clinicId: directoryClinic || undefined, limit: 1 })
   const patients = useApi('/api/clinic/patients', { search: query, group: group || undefined, groupClinic: group ? groupClinic || undefined : undefined, clinicId: directoryClinic || undefined, limit: 30, offset: page * 30 })
   const changePage = (next) => {
@@ -50,12 +55,13 @@ export default function Patients() {
   }
   return <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
     <aside className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm lg:sticky lg:top-20 lg:w-64 lg:shrink-0">
-      <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold">Groups</h2><Link className="text-sm text-blue-600" to="/clinic/lists?list=patient-groups">Manage</Link></div>
+      <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold">Groups</h2><button className="text-sm text-blue-600" onClick={() => setManageGroups(true)}>Manage</button></div>
       <div className="flex gap-1 overflow-x-auto lg:max-h-[calc(100vh-180px)] lg:flex-col lg:overflow-y-auto">
         <button className={`shrink-0 rounded-md px-3 py-2 text-left text-sm lg:w-full ${!group ? 'bg-blue-50 text-blue-700' : 'hover:bg-gray-50'}`} onClick={() => selectGroup(null)}>All Patients ({allPatients.data?.total ?? '…'})</button>
         {groups.error && <Retry message={groups.error} onRetry={groups.reload} />}
         {(groups.data?.items || []).map((item) => <button key={item.id} onClick={() => selectGroup(item)} className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-left text-sm lg:w-full ${group === item.name && (!groupClinic || groupClinic === item.clinicId) ? 'bg-blue-50 text-blue-700' : 'hover:bg-gray-50'}`}><Tag size={14} />{item.name} <span className="text-xs text-gray-500">({item.patientCount ?? 0})</span></button>)}
       </div>
+      {!groups.loading && !groups.error && <SectionPagination page={groupPage} hasMore={groups.data?.hasMore} onPage={setGroupPage} label="Patient group pages" />}
     </aside>
     <section className="min-w-0 flex-1">
       <label className="mb-3 flex flex-wrap items-center gap-2 text-sm text-gray-600">Patient clinic
@@ -73,7 +79,7 @@ export default function Patients() {
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{patients.data.patients.map((p) => <li key={p.patient_id}>
           <Link to={`/clinic/patients/${p.patient_id}`} className="block rounded-lg border border-gray-200 bg-white p-5 shadow-sm hover:border-blue-300">
             <div className="flex items-start justify-between gap-2"><span className="font-semibold">{p.name}</span><span className="rounded-full bg-blue-50 px-2 py-1 text-xs text-blue-700">{p.gender}</span></div>
-            <p className="mt-1 text-sm text-gray-500">{p.patient_id}</p><p className="mt-2 flex items-center gap-2 text-sm text-gray-600"><Phone size={15} />{p.primary_phone}</p>
+            <p className="mt-1 text-sm text-gray-500">{p.patient_id}</p>{!!p.groups?.length && <div className="mt-2 flex flex-wrap gap-1">{p.groups.slice(0, 2).map((g) => <span key={g} className="rounded bg-blue-50 px-2 py-1 text-xs text-blue-700">{g}</span>)}{p.groups.length > 2 && <span className="text-xs text-gray-500">+{p.groups.length - 2}</span>}</div>}<p className="mt-2 flex items-center gap-2 text-sm text-gray-600"><Phone size={15} />{p.primary_phone}</p>
           </Link>
         </li>)}</ul>
         {patients.data.total > 30 && <div className="mt-4 flex items-center justify-between gap-2">
@@ -83,5 +89,6 @@ export default function Patients() {
         </div>}
       </>}
     </section>
+    {manageGroups && <PatientGroupManager clinics={clinics} initialClinic={clinicScope || clinics[0]?.clinicId} onClose={() => setManageGroups(false)} onChanged={() => { groups.reload(); patients.reload(); if (group) selectGroup(null) }} />}
   </div>
 }

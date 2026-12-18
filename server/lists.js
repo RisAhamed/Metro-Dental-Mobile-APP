@@ -68,7 +68,7 @@ export async function listItems(key, { query, user }) {
       where.push(key !== 'patient-groups' ? `(clinic_id = ANY($${params.length}::text[]) OR clinic_id IS NULL)` : `clinic_id = ANY($${params.length}::text[])`)
     }
   }
-  if (key === 'procedures' && clean(query.search)) {
+  if (['procedures', 'patient-groups', 'medical-conditions'].includes(key) && clean(query.search)) {
     const search = clean(query.search).slice(0, 120).replace(/[\\%_]/g, (char) => '\\' + char)
     params.push('%' + search + '%')
     where.push(`name ILIKE $${params.length}`)
@@ -224,6 +224,20 @@ export async function listRemove(user, key, id) {
   const c = cfg(key)
   needAdmin(user, c)
   await checkListRecord(user, key, c, id)
+  if (key === 'patient-groups') {
+    await tx(async (client) => {
+      const { rows: [group] } = await client.query('SELECT name,clinic_id FROM patient_groups WHERE id=$1 FOR UPDATE', [id])
+      if (!group) throw new ApiError(404, 'Not found')
+      const ids = user.role === 'SUPER_ADMIN' ? CLINICS.map((clinic) => clinic.clinicId) : user.clinicIds
+      if (group.clinic_id ? !ids.includes(group.clinic_id) : user.role !== 'SUPER_ADMIN') throw new ApiError(403, 'You do not have access to this clinic')
+      await client.query(`UPDATE patients p SET "groups"=array_remove(p."groups",$1), updated_at=now()
+        WHERE $1=ANY(p."groups") AND ($3::boolean OR ${patientClinicScope('$2', 'p')})
+        AND NOT EXISTS (SELECT 1 FROM patient_groups other WHERE other.id<>$4 AND other.name=$1
+          AND (other.clinic_id IS NULL OR ${patientClinicScope('ARRAY[other.clinic_id]', 'p')}))`, [group.name, group.clinic_id ? [group.clinic_id] : [], !group.clinic_id, id])
+      await client.query('DELETE FROM patient_groups WHERE id=$1', [id])
+    })
+    return { __status: 204 }
+  }
   const sql = c.hardDelete ? `DELETE FROM ${c.table} WHERE id = $1` : `UPDATE ${c.table} SET is_active = false${c.table === 'procedures_catalog' ? ', updated_at = now()' : ''} WHERE id = $1`
   const { rowCount } = await db.query(sql, [id])
   if (!rowCount) throw new ApiError(404, 'Not found')

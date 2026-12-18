@@ -10,6 +10,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useClinic } from './ClinicContext'
 import { Badge, Empty, PageHeader, Retry, dateIST, todayIST } from './kit'
 import SectionPagination from './SectionPagination'
+import InventoryItemSelect from './InventoryItemSelect'
 
 const tabs = [['inventory', 'Inventory'], ['vendors', 'Vendors'], ['purchases', 'Purchases']]
 const money = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })
@@ -28,6 +29,8 @@ export default function InventoryWorkspace({ module }) {
   const [purchaseVendor, setPurchaseVendor] = useState('')
   const [from, setFrom] = useState(''), [to, setTo] = useState('')
   const [sort, setSort] = useState('newest')
+  const [inventoryPage, setInventoryPage] = useState(1)
+  useEffect(() => { setInventoryPage(1) }, [inventoryClinic, searchQuery, category, vendor, low])
   const [purchasePage, setPurchasePage] = useState(1)
   useEffect(() => { setPurchasePage(1) }, [clinicScope, searchQuery, payment, purchaseVendor, from, to, sort])
   const [suggestOpen, setSuggestOpen] = useState(false)
@@ -60,7 +63,7 @@ export default function InventoryWorkspace({ module }) {
   const vendors = useApi('/api/clinic/operations/vendors', {}, { enabled: module === 'inventory' })
   const state = useApi('/api/clinic/operations/' + module, { clinicId: (module === 'inventory' ? inventoryClinic : clinicScope) || undefined,
     ...(module === 'purchases' ? { search: searchQuery, payment: isClinicAdmin ? payment : undefined, vendorId: purchaseVendor, from, to, sort, page: purchasePage } : {}),
-    ...(module === 'inventory' ? { search: searchQuery, category, vendorId: vendor, low: String(low) } : {}) })
+    ...(module === 'inventory' ? { search: searchQuery, category, vendorId: vendor, low: String(low), page: inventoryPage } : {}) })
   const rows = (state.data?.[module === 'inventory' ? 'items' : module] || []).filter((r) => {
     if (module === 'inventory' && low && Number(r.quantity_in_stock) > Number(r.reorder_level || 0)) return false
     return module !== 'vendors' || !search || [r.name, r.email, r.phone].join(' ').toLowerCase().includes(search.toLowerCase())
@@ -72,7 +75,7 @@ export default function InventoryWorkspace({ module }) {
     {consuming && <ConsumeStock item={consuming} onClose={() => setConsuming(null)} onSaved={() => { setConsuming(null); setDetailRevision((n) => n + 1); state.reload() }} />}
   </>
   if (detail && detail.type === module) return <>
-    <StockDetail detail={detail} canSeeFinancials={isClinicAdmin} backLink={detailLink(null)} purchaseLink={purchaseLink}
+    <StockDetail key={detail.type + ':' + detail.id} detail={detail} canSeeFinancials={isClinicAdmin} backLink={detailLink(null)} purchaseLink={purchaseLink}
       onEdit={isClinicAdmin ? setEditing : undefined} onConsume={isClinicStaff ? setConsuming : undefined} refreshKey={detailRevision} />
     {dialogs}
   </>
@@ -133,6 +136,7 @@ export default function InventoryWorkspace({ module }) {
           <ul className="mt-2 text-sm">{(row.line_items || []).map((line, i) => <li key={i}>{line.itemName} × {line.quantity}</li>)}</ul></>}
         {module === 'purchases' && <Link className="btn-outline btn-sm mt-2 inline-block" to={purchaseLink(row.purchase_id)}>View purchase</Link>}
       </article>)}</div>}
+    {module === 'inventory' && !state.loading && !state.error && <SectionPagination page={inventoryPage} hasMore={state.data?.hasMore} onPage={setInventoryPage} label="Inventory pages" />}
     {module === 'purchases' && !state.loading && !state.error && <SectionPagination page={purchasePage} hasMore={state.data?.hasMore} onPage={setPurchasePage} label="Purchase history pages" />}
     {modal && <InventoryForm type={modal} clinicId={clinicId} clinics={clinics} onClose={() => setModal('')} onSaved={() => { setModal(''); state.reload() }} />}
     {dialogs}
@@ -141,7 +145,8 @@ export default function InventoryWorkspace({ module }) {
 
 function StockDetail({ detail, canSeeFinancials, backLink, purchaseLink, onEdit, onConsume, refreshKey }) {
   const inventory = detail.type === 'inventory'
-  const state = useApi('/api/clinic/operations/' + detail.type + '/' + detail.id + '/detail')
+  const [page, setPage] = useState(1)
+  const state = useApi('/api/clinic/operations/' + detail.type + '/' + detail.id + '/detail', { page })
   useEffect(() => { if (refreshKey) state.reload() }, [refreshKey])
   const record = inventory ? state.data?.item : state.data?.vendor
   const history = inventory ? state.data?.history : state.data?.purchases
@@ -177,6 +182,7 @@ function StockDetail({ detail, canSeeFinancials, backLink, purchaseLink, onEdit,
             {canSeeFinancials && <p>{inventory ? money(p.item.unitPrice) + ' / unit · ' + money(p.item.totalPrice) : money(p.total_amount)} · {p.payment_status || '—'}</p>}
             <Link className="mt-2 inline-block text-blue-700 hover:underline" to={purchaseLink(p.purchase_id)}>View purchase{canSeeFinancials ? ' and payments' : ''}</Link>
           </div>)}
+        {!state.loading && !state.error && <SectionPagination page={page} hasMore={state.data?.hasMore} onPage={setPage} label="Purchase history pages" />}
       </div>}
   </section>
 }
@@ -280,7 +286,6 @@ function InventoryForm({ type, clinicId, clinics, onClose, onSaved }) {
   const [busy, setBusy] = useState(false)
   const [quickAdd, setQuickAdd] = useState(false)
   const vendors = useApi('/api/clinic/operations/vendors', {}, { enabled: type === 'purchases' || type === 'inventory' })
-  const items = useApi('/api/clinic/operations/inventory', { clinicId: form.clinicId }, { enabled: type === 'purchases' })
   const categories = useApi('/api/clinic/lists/inventory-categories', {}, { enabled: type === 'inventory' })
   const change = (key, value) => setForm((f) => ({ ...f, [key]: value }))
   const field = (key, label, required = false, inputType = 'text') => <label className="block text-sm">{label}<input className="input" type={inputType} step={inputType === 'number' ? (key === 'reorderLevel' ? '1' : '.01') : undefined} min={inputType === 'number' ? 0 : undefined} required={required} value={form[key]} onChange={(e) => change(key, e.target.value)} /></label>
@@ -302,7 +307,7 @@ function InventoryForm({ type, clinicId, clinics, onClose, onSaved }) {
         <label className="block text-sm">Vendor<select required className="input" value={form.vendorId} onChange={(e) => change('vendorId', e.target.value)}><option value="">Select vendor</option>{(vendors.data?.vendors || []).filter((v) => v.is_active).map((v) => <option key={v.vendor_id} value={v.vendor_id}>{v.name}</option>)}</select></label>
         {field('purchaseDate', 'Purchase date', false, 'date')}{field('invoiceNumber', 'Invoice number')}
         {lines.map((line, i) => <div key={i} className="rounded-md border p-2">
-          <select required className="input" value={line.itemId} onChange={(e) => { const item = items.data?.items.find((v) => v.item_id === e.target.value); editLine(i, { itemId: e.target.value, unitPrice: item?.unit_price || 0 }) }}><option value="">Select item</option>{(items.data?.items || []).filter((v) => v.is_active).map((v) => <option key={v.item_id} value={v.item_id}>{v.name}</option>)}</select>
+          <InventoryItemSelect key={form.clinicId + ':' + i} clinicId={form.clinicId} value={line.itemId} onChange={(item) => editLine(i, { itemId: item?.item_id || '', unitPrice: item?.unit_price || 0 })} />
           <div className="flex gap-2"><input aria-label="Quantity" className="input" type="number" min="1" step="1" required value={line.quantity} onChange={(e) => editLine(i, { quantity: e.target.value })} /><input aria-label="Unit price" className="input" type="number" min="0" step=".01" required value={line.unitPrice} onChange={(e) => editLine(i, { unitPrice: e.target.value })} /></div>
           {lines.length > 1 && <button type="button" onClick={() => setLines(lines.filter((_, n) => n !== i))}>Remove</button>}
         </div>)}
@@ -323,6 +328,6 @@ function InventoryForm({ type, clinicId, clinics, onClose, onSaved }) {
     </form>
   </Modal>{quickAdd && <InventoryItemQuickAdd clinicId={form.clinicId} onClose={() => setQuickAdd(false)} onCreated={({ itemId, unitPrice }) => {
     setQuickAdd(false); setLines((old) => old.some((line) => line.itemId === itemId) ? old :
-      old.length === 1 && !old[0].itemId ? [{ itemId, quantity: 1, unitPrice }] : [...old, { itemId, quantity: 1, unitPrice }]); items.reload()
+      old.length === 1 && !old[0].itemId ? [{ itemId, quantity: 1, unitPrice }] : [...old, { itemId, quantity: 1, unitPrice }]);
   }} />}</>
 }

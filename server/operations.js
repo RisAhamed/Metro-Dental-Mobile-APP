@@ -21,6 +21,7 @@ import { inventoryDefaults } from './inventory-defaults.js'
 import { patientSectionPage } from './patient-section-page.js'
 import { TIMELINE_SOURCES } from '../shared/patient-timeline-kinds.js'
 import { mergeTimelinePage } from './timeline-page.js'
+import { listPage, pageRows } from './list-page.js'
 
 const clinicIds = (user, requested) => {
   if (requested) {
@@ -372,13 +373,16 @@ export async function reportLabIssue(user, orderId, body) {
 
 export async function inventory(user, { query }) {
   const ids = clinicIds(user, query.clinicId)
+  const page = listPage(query.page)
   const result = await db.query(`SELECT item_id, name, category, unit, quantity_in_stock, reorder_level, unit_price, vendor_id, clinic_id, last_purchase_price, last_purchase_date, is_active
     FROM inventory_items WHERE clinic_id = ANY($1::text[])
     AND ($2::text='' OR name ILIKE '%' || $2 || '%')
     AND ($3::text='' OR category=$3) AND ($4::text='' OR vendor_id=$4)
     AND (NOT $5::boolean OR quantity_in_stock <= COALESCE(reorder_level,0))
-    ORDER BY name LIMIT 1000`, [ids, query.search || '', query.category || '', query.vendorId || '', query.low === 'true'])
-  return { items: result.rows }
+    ${query.active === 'true' ? 'AND is_active=true' : ''}
+    ORDER BY name, item_id ${page?.clause || 'LIMIT 1000'}`, [ids, query.search || '', query.category || '', query.vendorId || '', query.low === 'true'])
+  const { rows, hasMore } = pageRows(result.rows, page)
+  return { items: rows, hasMore }
 }
 
 export async function vendors(user, { query }) {
@@ -388,8 +392,9 @@ export async function vendors(user, { query }) {
   return { vendors: result.rows }
 }
 
-export async function inventoryDetail(user, id) {
+export async function inventoryDetail(user, id, query = {}) {
   const ids = clinicIds(user)
+  const page = listPage(query.page)
   const { rows: [item] } = await db.query(`SELECT i.*, v.name AS vendor_name
     FROM inventory_items i LEFT JOIN vendors v ON v.vendor_id=i.vendor_id
     WHERE i.item_id=$1 AND i.clinic_id=ANY($2::text[])`, [id, ids])
@@ -398,17 +403,19 @@ export async function inventoryDetail(user, id) {
     p.vendor_name, p.payment_status, p.balance_due, line AS item
     FROM purchases p CROSS JOIN LATERAL jsonb_array_elements(COALESCE(p.line_items,'[]'::jsonb)) line
     WHERE p.clinic_id=ANY($2::text[]) AND COALESCE(line->>'itemId',line->>'item_id')=$1
-    ORDER BY p.purchase_date DESC`, [id, ids])
+    ORDER BY p.purchase_date DESC NULLS LAST, p.purchase_id DESC, line::text ${page?.clause || ''}`, [id, ids])
+  const paged = pageRows(history, page)
   const financials = ['SUPER_ADMIN', 'CLINIC_ADMIN'].includes(user.role)
-  return { item, history: history.map(({ item: line, ...purchase }) => financials
+  return { item, hasMore: paged.hasMore, history: paged.rows.map(({ item: line, ...purchase }) => financials
     ? { ...purchase, item: line }
     : { purchase_id: purchase.purchase_id, purchase_number: purchase.purchase_number,
       purchase_date: purchase.purchase_date, vendor_name: purchase.vendor_name,
       item: { quantity: line.quantity } }) }
 }
 
-export async function vendorDetail(user, id) {
+export async function vendorDetail(user, id, query = {}) {
   const ids = clinicIds(user)
+  const page = listPage(query.page)
   const { rows: [vendor] } = await db.query('SELECT * FROM vendors WHERE vendor_id=$1', [id])
   if (!vendor) throw new ApiError(404, 'Vendor not found')
   const financials = ['SUPER_ADMIN', 'CLINIC_ADMIN'].includes(user.role)
@@ -416,20 +423,23 @@ export async function vendorDetail(user, id) {
     COALESCE(sum(amount_paid),0) AS paid, COALESCE(sum(balance_due),0) AS outstanding
     FROM purchases WHERE vendor_id=$1 AND clinic_id=ANY($2::text[])`, [id, ids])
   const { rows } = await db.query(`SELECT purchase_id,purchase_number,purchase_date,total_amount,amount_paid,balance_due,payment_status
-    FROM purchases WHERE vendor_id=$1 AND clinic_id=ANY($2::text[]) ORDER BY purchase_date DESC LIMIT 200`, [id, ids])
-  return { vendor, ...(financials ? { totals } : {}), purchases: financials ? rows :
-    rows.map(({ purchase_id, purchase_number, purchase_date }) => ({ purchase_id, purchase_number, purchase_date })) }
+    FROM purchases WHERE vendor_id=$1 AND clinic_id=ANY($2::text[]) ORDER BY purchase_date DESC NULLS LAST, purchase_id DESC ${page?.clause || 'LIMIT 200'}`, [id, ids])
+  const paged = pageRows(rows, page)
+  return { vendor, hasMore: paged.hasMore, ...(financials ? { totals } : {}), purchases: financials ? paged.rows :
+    paged.rows.map(({ purchase_id, purchase_number, purchase_date }) => ({ purchase_id, purchase_number, purchase_date })) }
 }
 
 export async function notifications(user, { query }) {
+  const page = listPage(query.page)
   const limit = Math.min(Math.max(Math.trunc(Number(query.limit)) || 50, 1), 100)
   const [result, count] = await Promise.all([
     db.query(`SELECT notif_id, type, title, message, link, clinic_id, is_read, created_at
       FROM notifications WHERE user_id = $1 AND ($2::boolean = false OR is_read = false)
-      ORDER BY created_at DESC LIMIT $3`, [user.id, query.unread === 'true', limit]),
+      ORDER BY created_at DESC, notif_id DESC ${page?.clause || 'LIMIT $3'}`, page ? [user.id, query.unread === 'true'] : [user.id, query.unread === 'true', limit]),
     db.query('SELECT count(*)::int AS unread FROM notifications WHERE user_id=$1 AND is_read=false', [user.id]),
   ])
-  return { notifications: result.rows, unread: count.rows[0].unread }
+  const paged = pageRows(result.rows, page)
+  return { notifications: paged.rows, hasMore: paged.hasMore, unread: count.rows[0].unread }
 }
 
 export async function markAllNotificationsRead(user) {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { NavLink, Outlet, Link, useLocation } from 'react-router-dom'
+import { Outlet, Link, useLocation } from 'react-router-dom'
 import {
   Activity, Banknote, Bell, CalendarDays, ChevronLeft, ClipboardList, FileSpreadsheet,
   FlaskConical, LayoutDashboard, LogOut, Menu, Package, Search, Settings, UserCog, Users, X,
@@ -16,7 +16,7 @@ const MENUS = {
     { label: 'Patients', to: '/clinic/patients', icon: Users },
     { label: 'Lab Orders', to: '/clinic/operations/lab-orders', icon: FlaskConical },
     { label: 'Inventory', to: '/clinic/operations/inventory', icon: Package },
-    { label: 'Attendance', to: '/clinic/attendance', icon: Activity },
+    { label: 'HR', to: '/clinic/attendance', icon: Activity },
     { label: 'Leaves', to: '/clinic/leaves', icon: ClipboardList },
     { label: 'Payroll', to: '/clinic/operations/payroll', icon: Banknote },
     { label: 'Reports', to: '/clinic/operations/reports', icon: FileSpreadsheet },
@@ -70,11 +70,13 @@ function MenuItem({ item, collapsed, onNavigate }) {
   const location = useLocation()
   const [pathname, search = ''] = item.to.split('?')
   const pathMatches = location.pathname === pathname || (!item.end && location.pathname.startsWith(pathname + '/'))
-  const active = pathMatches && (search ? location.search === '?' + search : !new URLSearchParams(location.search).has('view'))
+  const currentParams = new URLSearchParams(location.search)
+  const targetParams = new URLSearchParams(search)
+  const active = pathMatches && (search ? [...targetParams].every(([key, value]) => currentParams.get(key) === value) : !currentParams.has('view'))
   if (item.unavailable) {
     return <div title={collapsed ? `${item.label} — migration pending` : undefined} className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm text-gray-400 ${collapsed ? 'justify-center px-2' : ''}`}><Icon size={18} className="shrink-0" />{!collapsed && <><span>{item.label}</span><span className="ml-auto text-[10px] uppercase tracking-wide">Soon</span></>}</div>
   }
-  return <NavLink to={item.to} end={item.end} onClick={onNavigate} title={collapsed ? item.label : undefined} className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors ${collapsed ? 'justify-center px-2' : ''} ${active ? 'bg-blue-50 text-blue-700' : 'text-gray-700 hover:bg-gray-100'}`}><Icon size={18} className="shrink-0" />{!collapsed && item.label}</NavLink>
+  return <Link to={item.to} onClick={onNavigate} aria-current={active ? 'page' : undefined} aria-label={collapsed ? item.label : undefined} title={collapsed ? item.label : undefined} className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors ${collapsed ? 'justify-center px-2' : ''} ${active ? 'bg-blue-50 text-blue-700' : 'text-gray-700 hover:bg-gray-100'}`}><Icon size={18} className="shrink-0" />{!collapsed && item.label}</Link>
 }
 
 function NotificationLink() {

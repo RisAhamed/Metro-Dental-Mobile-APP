@@ -19,8 +19,6 @@ export default function PatientNew({ initialClinicId, onCreated, onCancel } = {}
   const requestedClinic = params.get('clinic')
   const clinicId = clinics.some((c) => c.clinicId === initialClinicId) ? initialClinicId : clinics.some((c) => c.clinicId === requestedClinic) ? requestedClinic : currentClinic
   const referrals = useApi('/api/clinic/lists/referral-sources')
-  const conditions = useApi('/api/clinic/lists/medical-conditions')
-  const groups = useApi('/api/clinic/lists/patient-groups', { clinicId })
   const [newReferralSources, setNewReferralSources] = useState([])
   const [referralDraft, setReferralDraft] = useState('')
   const [addingReferral, setAddingReferral] = useState(false)
@@ -169,8 +167,7 @@ export default function PatientNew({ initialClinicId, onCreated, onCancel } = {}
         <section className="card space-y-4 p-4">
           <h2 className="font-semibold">Medical history</h2>
           <ChipInput label="Allergies" value={f.allergies} onChange={setList('allergies')} placeholder="e.g. Penicillin" />
-          {conditions.error && !conditions.data && <Retry message={conditions.error} onRetry={conditions.reload} />}
-          <PatientCatalogChips label="Medical history" listKey="medical-conditions" clinicId={clinicId} items={conditions.data?.items} selected={f.medicalHistory} onChange={setList('medicalHistory')} />
+          <PatientCatalogChips label="Medical history" listKey="medical-conditions" clinicId={clinicId} selected={f.medicalHistory} onChange={setList('medicalHistory')} />
           <ChipInput label="Past diseases" value={f.pastDiseases} onChange={setList('pastDiseases')} placeholder="e.g. Diabetes" />
           <Field label="Other history"><textarea className="input" rows={3} value={f.otherHistory} onChange={set('otherHistory')} maxLength={1000} placeholder="Any other medical history details..." /></Field>
           <Field label="Medicines taken now"><textarea className="input" rows={2} value={f.previousMedicineIntake} onChange={set('previousMedicineIntake')} maxLength={1000} /></Field>
@@ -181,8 +178,7 @@ export default function PatientNew({ initialClinicId, onCreated, onCancel } = {}
 
         <section className="card space-y-4 p-4">
           <h2 className="font-semibold">Patient groups</h2>
-          {groups.error && !groups.data && <Retry message={groups.error} onRetry={groups.reload} />}
-          <PatientCatalogChips label="Groups" listKey="patient-groups" clinicId={clinicId} items={groups.data?.items} selected={f.groups} onChange={setList('groups')} />
+          <PatientCatalogChips label="Groups" listKey="patient-groups" clinicId={clinicId} selected={f.groups} onChange={setList('groups')} />
         </section>
 
         <button className="btn-primary w-full" disabled={busy}>{busy ? 'Saving...' : 'Save patient'}</button>

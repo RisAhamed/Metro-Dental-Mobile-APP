@@ -1,10 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useApi, useDebounced } from '../../lib/useApi'
+import SectionPagination from './SectionPagination'
+import { Retry } from './kit'
 import toast from 'react-hot-toast'
 import { Plus, X } from 'lucide-react'
 import api, { errorMessage } from '../../lib/api'
 
-export default function PatientCatalogChips({ label, listKey, clinicId, items = [], selected, onChange }) {
+export default function PatientCatalogChips({ label, listKey, clinicId, selected, onChange }) {
   const [created, setCreated] = useState([])
+  const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+  const term = useDebounced(search.trim(), 300)
+  useEffect(() => { setCreated([]); setSearch(''); setPage(1) }, [clinicId, listKey])
+  const catalog = useApi('/api/clinic/lists/' + listKey, { clinicId, page, search: term })
+  const items = catalog.data?.items || []
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const options = [...items, ...created.filter((item) => !items.some((option) => option.name === item.name))]
@@ -40,6 +49,8 @@ export default function PatientCatalogChips({ label, listKey, clinicId, items = 
   return (
     <div>
       <span className="label">{label}</span>
+      <input className="input mb-2" aria-label={'Search ' + label.toLowerCase()} placeholder={'Search ' + label.toLowerCase()} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }} />
+      {catalog.error && <Retry message={catalog.error} onRetry={catalog.reload} />}
       <div className="mb-2 flex flex-wrap gap-2">
         {selected.map((name) => (
           <button key={name} type="button" aria-pressed onClick={() => toggle(name)} className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1.5 text-sm text-primary">
@@ -52,6 +63,7 @@ export default function PatientCatalogChips({ label, listKey, clinicId, items = 
           </button>
         ))}
       </div>
+      {!catalog.loading && !catalog.error && <SectionPagination page={page} hasMore={catalog.data?.hasMore} onPage={setPage} label={label + ' pages'} />}
       <div className="flex gap-2">
         <input className="input" value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => {
           if (event.key === 'Enter') {

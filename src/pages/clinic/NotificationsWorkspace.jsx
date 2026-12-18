@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import SectionPagination from './SectionPagination'
 import { Link } from 'react-router-dom'
 import { Bell, Check } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -11,7 +12,8 @@ import { notificationPath, notificationSymbol, notificationAge } from './notific
 export default function NotificationsWorkspace() {
   const [unreadOnly, setUnreadOnly] = useState(false)
   const [busy, setBusy] = useState(false)
-  const state = useApi('/api/clinic/operations/notifications', { limit: 100, unread: unreadOnly })
+  const [page, setPage] = useState(1)
+  const state = useApi('/api/clinic/operations/notifications', { page, unread: unreadOnly })
   const markRead = async (id) => {
     setBusy(true)
     try {
@@ -24,7 +26,7 @@ export default function NotificationsWorkspace() {
   return <div className="mx-auto max-w-3xl space-y-4">
     <PageHeader title="Notifications" action={<button className="btn-outline btn-sm" disabled={busy || !state.data?.unread} onClick={() => markRead()}>Mark all read</button>} />
     <div className="flex flex-wrap items-center gap-2">
-      {[false, true].map((value) => <button key={String(value)} aria-pressed={unreadOnly === value} onClick={() => setUnreadOnly(value)} className={unreadOnly === value ? 'btn-primary btn-sm' : 'btn-outline btn-sm'}>{value ? 'Unread' : 'All'}</button>)}
+      {[false, true].map((value) => <button key={String(value)} aria-pressed={unreadOnly === value} onClick={() => { setUnreadOnly(value); setPage(1) }} className={unreadOnly === value ? 'btn-primary btn-sm' : 'btn-outline btn-sm'}>{value ? 'Unread' : 'All'}</button>)}
       {state.data && <span className="text-sm text-gray-500">{state.data.unread} unread</span>}
     </div>
     {state.error ? <Retry message={state.error} onRetry={state.reload} /> : state.loading ? <Spinner label="Loading notifications..." /> : !state.data?.notifications.length ?
@@ -48,5 +50,6 @@ export default function NotificationsWorkspace() {
           </div>
         </article>
       })}
+    {!state.loading && !state.error && <SectionPagination page={page} hasMore={state.data?.hasMore} onPage={setPage} label="Notification pages" />}
   </div>
 }

@@ -5,6 +5,7 @@ import { CLINICS } from './roles.js'
 import { ApiError, clean } from './util.js'
 import { purchaseOrderPaymentDetails } from './purchase-payment-date.js'
 import { PURCHASE_PAYMENT_MODES } from '../shared/purchase-payment-modes.js'
+import { listPage, pageRows } from './list-page.js'
 
 const round = (n) => Math.round(n * 100) / 100
 export function summarizeOrder(total, returnTotal, paid, lines) {
@@ -23,8 +24,18 @@ function admin(user) {
   if (!['SUPER_ADMIN', 'CLINIC_ADMIN'].includes(user.role)) throw new ApiError(403, 'Administrator access required')
 }
 export async function listOrders(user, query) {
-  const { rows } = await db.query('SELECT * FROM purchase_orders WHERE clinic_id=ANY($1::text[]) ORDER BY order_date DESC LIMIT 500', [ids(user, query.clinicId)])
-  return { orders: rows.map((r) => {
+  const page = listPage(query.page)
+  const params = [ids(user, query.clinicId)]
+  let filter = ''
+  if (query.status) {
+    if (!['PENDING', 'PARTIALLY_DELIVERED', 'DELIVERED', 'CANCELLED'].includes(query.status)) throw new ApiError(400, 'Invalid order status')
+    params.push(query.status)
+    filter = ' AND status=$2'
+  }
+  const result = await db.query('SELECT * FROM purchase_orders WHERE clinic_id=ANY($1::text[])' + filter +
+    ' ORDER BY order_date DESC NULLS LAST, order_id DESC ' + (page?.clause || 'LIMIT 500'), params)
+  const { rows, hasMore } = pageRows(result.rows, page)
+  return { hasMore, orders: rows.map((r) => {
     if (['SUPER_ADMIN', 'CLINIC_ADMIN'].includes(user.role)) return r
     const { total_order_amount, total_return_amount, net_amount, amount_paid, balance_due, payment_status, payment_history, ...safe } = r
     return { ...safe, line_items: (safe.line_items || []).map(({ unitPrice, totalPrice, ...line }) => line), returns: [] }
