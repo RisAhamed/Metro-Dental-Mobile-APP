@@ -30,6 +30,8 @@ const ClinicOperations = lazy(() => import('./pages/clinic/ClinicOperations'))
 const Patients = lazy(() => import('./pages/clinic/Patients'))
 const PatientNew = lazy(() => import('./pages/clinic/PatientNew'))
 const PatientDetail = lazy(() => import('./pages/clinic/PatientDetail'))
+const TreatmentPlanDetail = lazy(() => import('./pages/clinic/TreatmentPlanWorkspace').then((module) => ({ default: module.TreatmentPlanDetail })))
+const InvoiceDetail = lazy(() => import('./pages/clinic/InvoiceDetail'))
 const Appointments = lazy(() => import('./pages/clinic/Appointments'))
 const AppointmentNew = lazy(() => import('./pages/clinic/AppointmentNew'))
 const Attendance = lazy(() => import('./pages/clinic/Attendance'))
@@ -92,6 +94,8 @@ export default function App() {
             <Route path="patients/new" element={<PatientNew />} />
             <Route path="patients/:id" element={<PatientDetail />} />
             <Route path="patients/:id/edit" element={<PatientEdit />} />
+            <Route path="patients/:patientId/treatment-plans/:planId" element={<TreatmentPlanDetail />} />
+            <Route path="invoices/:invoiceId" element={<InvoiceDetail />} />
             <Route path="patients/:patientId/visits/new" element={<VisitForm />} />
             <Route path="visits/:visitId" element={<VisitForm />} />
             <Route path="patients/:patientId/prescriptions/new" element={<RxForm />} />

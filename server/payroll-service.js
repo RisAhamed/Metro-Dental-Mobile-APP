@@ -7,6 +7,7 @@ import { calcGDDayEarning } from './payroll/doctorPayroll.js'
 import { calcADDayEarning } from './payroll/assistantPayroll.js'
 import { calcRCDayEarning } from './payroll/receptionistPayroll.js'
 import { calcGDMonthlyPayroll, calcADMonthlyPayroll, calcRCMonthlyPayroll } from './payroll/monthlyPayroll.js'
+import { attendanceWeekForDate } from './weekly-attendance-bonus.js'
 
 const defaults = {
   generalDoctorBaseDailyPay: 2000, generalDoctorDailyWorkHours: 7, generalDoctorDailyRevenueTarget: 20000,
@@ -31,6 +32,19 @@ function period(month, year) {
   const end = new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10)
   return { month, year, start, end }
 }
+
+export function payrollPeriod(body) {
+  if (!body.startDate && !body.endDate) return { ...period(body.month, body.year), custom: false }
+  const start = String(body.startDate || ''), end = String(body.endDate || '')
+  const valid = (s) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false
+    const d = new Date(s + 'T00:00:00Z')
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s
+  }
+  if (!valid(start) || !valid(end) || start > end || start < '2000-01-01' || end > '2100-12-31')
+    throw new ApiError(400, 'Invalid payroll date range')
+  return { month: Number(start.slice(5, 7)), year: Number(start.slice(0, 4)), start, end, custom: true }
+}
 function requireOwner(user, clinicId) {
   if (user.role !== 'SUPER_ADMIN') throw new ApiError(403, 'Super admin access required')
   assertClinic(user, clinicId)
@@ -49,9 +63,22 @@ export async function createIncentive(user, body) {
     const permitted = { REFERRAL_1500: ['GENERAL_DOCTOR', 'CLINIC_ADMIN'], WEEKLY_ATTENDANCE_500: ['ASSISTANT_DOCTOR'],
       SUNDAY_TASK: ['ASSISTANT_DOCTOR'], RC_WEEKLY_BONUS: ['RECEPTIONIST'] }
     if (!staff || !permitted[body.type].includes(staff.role)) throw new ApiError(400, 'Incentive does not match staff role')
+    const week = body.type === 'WEEKLY_ATTENDANCE_500' ? attendanceWeekForDate(date) : null
+    if (week) {
+      await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`weekly-attendance:${staff.uid}:${body.clinicId}:${week.start}`])
+      const existing = await c.query(`SELECT 1 FROM incentive_records WHERE recipient_user_id=$1 AND clinic_id=$2
+        AND type='WEEKLY_ATTENDANCE_500' AND (week_start_date=$3 OR
+        (week_start_date IS NULL AND date_string BETWEEN $3 AND $4))`, [staff.uid, body.clinicId, week.start, week.end])
+      if (existing.rowCount) throw new ApiError(409, 'This weekly bonus has already been recorded')
+    }
     const id = await nextId(c, 'incentives', 'INC-', 6)
-    await c.query(`INSERT INTO incentive_records (incentive_id,recipient_user_id,recipient_user_name,clinic_id,type,amount,date,date_string,description,created_by)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, [id, staff.uid, staff.name, body.clinicId, body.type, amount, when, date, clean(body.description), user.id])
+    try {
+      await c.query(`INSERT INTO incentive_records (incentive_id,recipient_user_id,recipient_user_name,clinic_id,type,amount,date,date_string,description,created_by,week_start_date,week_end_date)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`, [id, staff.uid, staff.name, body.clinicId, body.type, amount, when, date, clean(body.description), user.id, week?.start || null, week?.end || null])
+    } catch (error) {
+      if (week && error.code === '23505') throw new ApiError(409, 'This weekly bonus has already been recorded')
+      throw error
+    }
     return { incentiveId: id }
   })
 }
@@ -92,18 +119,17 @@ export async function calculateDay(user, body) {
 
 export async function generateMonthly(user, body) {
   requireOwner(user, body.clinicId)
-  const { month, year, start, end } = period(body.month, body.year)
+  const { month, year, start, end, custom } = payrollPeriod(body)
   return tx(async (c) => {
-    await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', ['payroll:' + body.clinicId + ':' + year + ':' + month])
+    await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', ['payroll:' + body.clinicId + ':' + start + ':' + end])
     const settings = await getSettings(c, body.clinicId)
     const staff = (await c.query(`SELECT uid, name, role FROM users WHERE is_active AND primary_clinic_id = $1
       AND role IN ('GENERAL_DOCTOR','CLINIC_ADMIN','ASSISTANT_DOCTOR','RECEPTIONIST')`, [body.clinicId])).rows
     const entries = (await c.query('SELECT * FROM payroll_entries WHERE clinic_id=$1 AND date_string BETWEEN $2 AND $3', [body.clinicId, start, end])).rows
-    if (!entries.length) throw new ApiError(400, 'Calculate daily payroll entries for this period before generating drafts')
     const incentives = (await c.query('SELECT * FROM incentive_records WHERE clinic_id=$1 AND date_string BETWEEN $2 AND $3', [body.clinicId, start, end])).rows
     let count = 0
     for (const member of staff) {
-      const id = [member.uid, body.clinicId, year, String(month).padStart(2, '0')].join('_')
+      const id = [member.uid, body.clinicId, ...(custom ? [start, end] : [year, String(month).padStart(2, '0')])].join('_')
       const existing = await c.query('SELECT status FROM monthly_payroll WHERE payroll_id=$1 FOR UPDATE', [id])
       if (existing.rowCount && existing.rows[0].status !== 'DRAFT') throw new ApiError(409, 'This period contains finalized payroll. Generation was cancelled.')
       const daily = entries.filter((e) => e.user_id === member.uid).map((e) => ({

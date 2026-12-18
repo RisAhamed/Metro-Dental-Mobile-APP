@@ -1,8 +1,9 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
+import { calendarDateIST } from './calendarTime'
 
 // ---- India dates (the clinics work in IST) ----
-export const todayIST = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
+export const todayIST = () => calendarDateIST(new Date())
 export const addDays = (dateStr, n) => {
   const d = new Date(`${dateStr}T00:00:00Z`)
   d.setUTCDate(d.getUTCDate() + n)

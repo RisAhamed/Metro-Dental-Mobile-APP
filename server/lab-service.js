@@ -2,6 +2,9 @@ import { randomUUID } from 'node:crypto'
 import { db, tx } from './db.js'
 import { assertClinic, nextId } from './clinic.js'
 import { ApiError, clean } from './util.js'
+import { labCostSummary } from './lab-stages.js'
+import { labPortalSummary } from './lab-portal-summary.js'
+import { CLINICS } from './roles.js'
 
 export async function directory() {
   const { rows } = await db.query('SELECT lab_id AS id, name FROM labs WHERE is_active ORDER BY name')
@@ -15,11 +18,54 @@ async function assignedLab(c, user) {
   return staff.lab_id
 }
 
-export async function portalOrders(user) {
+function portalFilters(query, labId) {
+  const params = [labId], where = ['o.lab_id=$1']
+  if (query.clinicId) {
+    if (!CLINICS.some((c) => c.clinicId === query.clinicId)) throw new ApiError(400, 'Invalid clinic')
+    params.push(query.clinicId); where.push('o.clinic_id=$' + params.length)
+  }
+  if (query.status) {
+    if (!['PENDING', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'].includes(query.status)) throw new ApiError(400, 'Invalid order status')
+    params.push(query.status); where.push('o.status=$' + params.length)
+  }
+  if (query.payment) {
+    if (!['UNPAID', 'PARTIALLY_PAID', 'PAID'].includes(query.payment)) throw new ApiError(400, 'Invalid payment status')
+    params.push(query.payment); where.push('coalesce(b.payment_status,\'UNPAID\')=$' + params.length)
+  }
+  if (query.search?.trim()) {
+    params.push('%' + query.search.trim().slice(0, 100) + '%')
+    where.push('(o.order_id ILIKE $' + params.length + ' OR o.patient_name ILIKE $' + params.length + ' OR o.work_description ILIKE $' + params.length + ')')
+  }
+  return { params, where: where.join(' AND ') }
+}
+
+export async function portalOrders(user, query = {}) {
   const labId = await assignedLab(db, user)
+  const { params, where } = portalFilters(query, labId)
+  const page = Number(query.page || 1)
+  if (!Number.isSafeInteger(page) || page < 1 || page > 100000) throw new ApiError(400, 'Invalid page')
+  const from = `FROM lab_orders o LEFT JOIN lab_billing b ON b.order_id=o.order_id WHERE ${where}`
+  const count = await db.query('SELECT count(*) AS total ' + from, params)
   const { rows } = await db.query(`SELECT o.*, b.total_cost, b.amount_paid AS billing_paid, b.payment_status AS billing_status,
-    b.stage_costs FROM lab_orders o LEFT JOIN lab_billing b ON b.order_id=o.order_id WHERE o.lab_id=$1 ORDER BY o.created_at DESC LIMIT 500`, [labId])
-  return { orders: rows }
+    b.stage_costs ${from} ORDER BY o.created_at DESC,o.order_id DESC LIMIT 100 OFFSET $${params.length + 1}`, [...params, (page - 1) * 100])
+  return { orders: rows, total: Number(count.rows[0].total), page }
+}
+
+export async function portalSummary(user, query = {}) {
+  const labId = await assignedLab(db, user)
+  const { params, where } = portalFilters(query, labId)
+  const { rows } = await db.query(`SELECT o.clinic_id,o.status,o.issues,b.order_id IS NOT NULL AS has_billing,
+    b.total_cost,b.amount_paid,b.payment_status FROM lab_orders o LEFT JOIN lab_billing b ON b.order_id=o.order_id WHERE ${where}`, params)
+  return labPortalSummary(rows, CLINICS)
+}
+
+export async function portalOrder(user, orderId) {
+  const labId = await assignedLab(db, user)
+  const { rows: [order] } = await db.query(`SELECT o.*,b.total_cost,b.amount_paid AS billing_paid,
+    b.payment_status AS billing_status,b.stage_costs FROM lab_orders o LEFT JOIN lab_billing b ON b.order_id=o.order_id
+    WHERE o.order_id=$1 AND o.lab_id=$2`, [orderId, labId])
+  if (!order) throw new ApiError(404, 'Lab order not found')
+  return { order }
 }
 
 async function notifyDoctor(c, order, user, type, message) {
@@ -28,7 +74,7 @@ async function notifyDoctor(c, order, user, type, message) {
   await c.query(`INSERT INTO notifications (notif_id,user_id,type,title,message,link,clinic_id,is_read,created_at)
     VALUES ($1,$2,$3,$4,$5,$6,$7,false,now())`,
   [id, order.ordered_by_doctor_id, type, type === 'LAB_STAGE_COMPLETED' ? 'Lab stage completed' : 'Lab issue resolved',
-    user.name + ': ' + message, '/clinic/operations/lab-orders', order.clinic_id])
+    user.name + ': ' + message, '/lab-orders/' + order.order_id, order.clinic_id])
 }
 
 async function lockAssigned(c, user, orderId) {
@@ -50,11 +96,10 @@ export async function completeStage(user, orderId, body) {
     if (stage.status === 'COMPLETED') throw new ApiError(409, 'Stage already completed')
     Object.assign(stage, { status: 'COMPLETED', completedAt: new Date().toISOString(), completedBy: user.id,
       completedByName: user.name, notes: clean(body.notes), price: cost === null ? stage.price || null : String(cost) })
-    const total = Math.round(stages.reduce((s, v) => s + (Number(v.price) || 0), 0) * 100) / 100
+    const { total, costs } = labCostSummary(stages)
     const { rows: [billing] } = await c.query('SELECT * FROM lab_billing WHERE order_id=$1 FOR UPDATE', [orderId])
     const paid = Number(billing?.amount_paid || 0)
     if (total < paid) throw new ApiError(409, 'Stage total is below the amount already paid')
-    const costs = stages.filter((s) => s.price != null).map((s) => ({ stageId: s.stageId, stageName: s.stageName, cost: Number(s.price) }))
     const status = stages.every((s) => s.status === 'COMPLETED') ? 'COMPLETED' : 'IN_PROGRESS'
     const payment = paid >= total && total > 0 ? 'PAID' : paid > 0 ? 'PARTIALLY_PAID' : 'UNPAID'
     await c.query(`UPDATE lab_orders SET stages=$2::jsonb,status=$3,total_amount=$4,amount_paid=$5,balance_due=$6,payment_status=$7,updated_at=now() WHERE order_id=$1`,

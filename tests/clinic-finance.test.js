@@ -10,8 +10,8 @@ const settings = { generalDoctorBaseDailyPay: 2000, generalDoctorDailyWorkHours:
   generalDoctorMonthlyRevenueTarget: 600000, generalDoctorMonthlyTargetCap: 100000, assistantMonthlyBasePay: 18000,
   assistantDailyWorkHours: 8, receptionistMonthlyBasePay: 15600, receptionistDailyWorkHours: 8,
   receptionistOvertimeRate: 1.5, workingDaysPerMonth: 26 }
-const sunday = new Date(2026, 11, 13, 12)
-const monday = new Date(2026, 11, 14, 12)
+const sunday = new Date('2026-12-13T12:00:00Z')
+const monday = new Date('2026-12-14T12:00:00Z')
 test('daily reference multipliers and overtime', () => {
   assert.equal(calcGDDayEarning({ hoursWorked: 7, dailyRevenue: 20000, date: monday, settings }).earning, 4000)
   assert.equal(calcGDDayEarning({ hoursWorked: 7, dailyRevenue: 20000, date: sunday, settings }).earning, 6000)

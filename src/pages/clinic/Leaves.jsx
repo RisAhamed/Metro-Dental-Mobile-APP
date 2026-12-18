@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api, { errorMessage } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
@@ -93,15 +94,19 @@ function ReviewModal({ leave, action, onClose, onDone }) {
 
 export default function Leaves() {
   const { role, isClinicAdmin } = useAuth()
-  const { clinicId } = useClinic()
+  const { clinicId, clinics } = useClinic()
   const canApply = HR_ROLES.includes(role)
-  const [tab, setTab] = useState(canApply ? 'mine' : 'review')
+  const [params, setParams] = useSearchParams()
+  const requestedClinic = params.get('clinic')
+  const reviewClinic = clinics.some((c) => c.clinicId === requestedClinic) ? requestedClinic : clinicId
+  const tab = isClinicAdmin && (params.get('view') === 'review' || !canApply) ? 'review' : 'mine'
+  const setTab = (key) => setParams(key === 'review' ? { view: 'review' } : {})
   const [apply, setApply] = useState(false)
   const [review, setReview] = useState(null) // { leave, action }
   const [busy, setBusy] = useState('')
 
   const mine = useApi('/api/clinic/leaves', { mine: 'true' }, { enabled: canApply })
-  const toReview = useApi('/api/clinic/leaves', { status: 'PENDING' }, { enabled: isClinicAdmin })
+  const toReview = useApi('/api/clinic/leaves', { status: 'PENDING', clinicId: reviewClinic }, { enabled: isClinicAdmin && tab === 'review' })
   const list = tab === 'mine' ? mine : toReview
   const reloadAll = () => {
     mine.reload()

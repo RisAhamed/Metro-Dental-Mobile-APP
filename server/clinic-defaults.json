@@ -1,0 +1,3880 @@
+{
+  "appointmentCategories": [
+    {
+      "name": "CONSULTATION",
+      "color": "#3B82F6"
+    },
+    {
+      "name": "EXTRACTION",
+      "color": "#EF4444"
+    },
+    {
+      "name": "FILLING",
+      "color": "#F59E0B"
+    },
+    {
+      "name": "SCALING",
+      "color": "#10B981"
+    },
+    {
+      "name": "RCT",
+      "color": "#06B6D4"
+    },
+    {
+      "name": "RCT RETREATMENT",
+      "color": "#0EA5E9"
+    },
+    {
+      "name": "WISDOM TOOTH EXTRACTION",
+      "color": "#9F1239"
+    },
+    {
+      "name": "ORTHO",
+      "color": "#8B5CF6"
+    },
+    {
+      "name": "IMPLANT",
+      "color": "#6366F1"
+    },
+    {
+      "name": "SURGICAL",
+      "color": "#DC2626"
+    },
+    {
+      "name": "BLEACHING",
+      "color": "#F59E0B"
+    },
+    {
+      "name": "GIC FILLING",
+      "color": "#14B8A6"
+    },
+    {
+      "name": "COMPOSITE FILLING",
+      "color": "#22D3EE"
+    },
+    {
+      "name": "I-SEAL FILLING",
+      "color": "#06B6D4"
+    },
+    {
+      "name": "FA - METAL",
+      "color": "#78716C"
+    },
+    {
+      "name": "FA - TOOTH COLOUR",
+      "color": "#FDE68A"
+    },
+    {
+      "name": "FA - CLEAR ALIGN",
+      "color": "#A78BFA"
+    },
+    {
+      "name": "FA - INVISALIGN",
+      "color": "#8B5CF6"
+    },
+    {
+      "name": "RPD UPPER",
+      "color": "#D97706"
+    },
+    {
+      "name": "NO CATEGORY",
+      "color": "#6B7280"
+    }
+  ],
+  "patientGroups": [
+    "WISDOM TOOTH EXTRACTION",
+    "ADAYAR",
+    "RCT",
+    "EXTRACTION",
+    "KODAMBAKKAM",
+    "FA",
+    "RCT 46",
+    "MYLAPORE CLINIC",
+    "I-SEAL FILING",
+    "FA- METAL",
+    "RCT RETREATMENT",
+    "RCT 26",
+    "Dr.EZHILMARAN",
+    "Outside consultation",
+    "child 1-4",
+    "DR.PRASANNA",
+    "LKS",
+    "RCT 16",
+    "RCT 17",
+    "RCT 33",
+    "RCT 36",
+    "RCT 42",
+    "GIC TYPE 9 EXTRA FILLING",
+    "FILLING-GIC",
+    "FA- METAL SELF LIGATING",
+    "RPD UPPER",
+    "IMPLANT",
+    "Mylapore",
+    "E1 POLISE STATION MYLAPORE",
+    "RCT 11",
+    "RCT 12",
+    "RCT 13",
+    "RCT 14",
+    "RCT 15",
+    "RCT 18",
+    "RCT 21",
+    "RCT 22",
+    "RCT 23",
+    "RCT 24",
+    "RCT 25",
+    "RCT 27",
+    "RCT 28",
+    "RCT 31",
+    "RCT 32",
+    "RCT 34",
+    "RCT 35",
+    "RCT 37",
+    "RCT 38",
+    "RCT 41",
+    "RCT 43",
+    "RCT 44",
+    "RCT 45",
+    "RCT 47",
+    "RCT 48",
+    "FILLING-GIC TYPE 9 EXTRA",
+    "FILLING-I SEAL",
+    "FILLING-COMPOSITE",
+    "FILLING-GIC LC",
+    "FILLING-TF",
+    "FA- TOOTH COLOUR",
+    "FA- TOOTH COLOUR SELF LIGATING",
+    "FA- LINGUAL",
+    "FA- CLEAR ALIGN",
+    "FA- INVIZHIALIGN",
+    "FA- INVISALIGN",
+    "KODAMBAKKAM CLINIC"
+  ],
+  "referralSources": [
+    "Another Patient",
+    "Just Dial",
+    "Google",
+    "MEDICAL",
+    "LAXMI MEDICAL",
+    "LKS",
+    "DR.IQBAL",
+    "KOUSIK",
+    "KRISHNAN",
+    "KOVAI TIMBER NIZAR",
+    "JHON",
+    "DR.PALLAVI",
+    "Dr.PRIYA",
+    "SISTER PRIYA",
+    "DR.PRASANNA",
+    "DR.PREM",
+    "MEDICAL THATIL PHARMACY",
+    "MEERAN",
+    "ADAYAR CLINIC",
+    "GOLDEN",
+    "VANARAJ",
+    "LAXMI MEDICAL GANDHI",
+    "KANNIYAMMAL",
+    "SISTER.JASMIN",
+    "MOHAMED",
+    "NAVAS GANI",
+    "DR.EZILMARAN",
+    "KOUSIQ",
+    "SHARIFF",
+    "CABLE",
+    "MEDICAL MASS",
+    "DR.PRABHAKAR",
+    "Dr.MAARESWARAN",
+    "DR.GOWRISHANKAR",
+    "BRO.BENNETO",
+    "Dr.MUBEEN",
+    "CRESCENT COLLEGE",
+    "SUNDARAM MEDICAL",
+    "Dr.THOMAS",
+    "Dr.GEETHAMANI",
+    "S F MEDICAL",
+    "Hameediya Shahul",
+    "Shine Plastics",
+    "Friend",
+    "Family",
+    "Social Media"
+  ],
+  "medicalConditions": [
+    "Hypertension",
+    "Diabetes",
+    "Asthma",
+    "Epilepsy",
+    "Heart Disease",
+    "Allergies",
+    "Gastric Ulcers",
+    "Undergone Dental Treatment Earlier",
+    "Bleeding Disorders",
+    "Undergone cardiac stunt",
+    "Anemia",
+    "Psychiatric Problems",
+    "HEARING IMPAIRED",
+    "VERTICO",
+    "H/O PARALYSIS",
+    "Hyperthyroid",
+    "HYPOTENSION",
+    "NO MEDICAL HISTORY",
+    "FAMILY HISTORY OF DIABETES",
+    "HYPOTHYROID",
+    "CHRONIC MYLOID LEUKIMIA",
+    "PREGNANT",
+    "MOTHER FEEDING",
+    "Thyroid",
+    "CARDIAC VALVULAR PROBLEM",
+    "Hypercholesterolemia",
+    "CABG",
+    "DIALYSIS",
+    "Rheumatoid arthritis",
+    "HYPERCHOLESTREMIA",
+    "LUNG INFECTION",
+    "ALLERGIC TO PENCILLIN",
+    "BLOOD PRESSURE",
+    "KIDNEY PROBLEM",
+    "Hypertension under medication",
+    "ALLERGIC TO SARIDON TAB",
+    "ALLERGIC TO VOVERAN inj.(DICLOFENAC)",
+    "ALLERGIC TO TAB ANALGIN",
+    "ALLERGIC TO OFLOXACIN",
+    "norfloxacin & ciprofloxacin allergy",
+    "WHEEZING",
+    "Allergic to IBUPROFEN",
+    "Allergic to DICYCLOMINE HYDROCHLORIDE",
+    "SKIN PROBLEM",
+    "Kidney Stone",
+    "Vertigo",
+    "Stroke",
+    "Hyper Lipidemea",
+    "CANCER",
+    "Breastfeeding",
+    "KIDNEY DISEASE",
+    "High creatinine level",
+    "Vitiligo",
+    "Neuro",
+    "NEUROLOGY",
+    "ANXIETY",
+    "CEF ALLERGY",
+    "SPORIDEX ALLERGY",
+    "ORTHO CASE MOTIVATED BY DR MUBEEN"
+  ],
+  "surgeryTypes": [
+    {
+      "id": "surgery_implants",
+      "name": "Dental Implants"
+    },
+    {
+      "id": "surgery_laser",
+      "name": "Laser Treatment"
+    },
+    {
+      "id": "surgery_whitening",
+      "name": "Tooth Whitening"
+    },
+    {
+      "id": "surgery_extraction",
+      "name": "Surgical Extraction"
+    },
+    {
+      "id": "surgery_alignment",
+      "name": "Tooth Alignment"
+    }
+  ],
+  "sundayTasks": [
+    {
+      "id": "task_pre",
+      "name": "Pre-Sterilization",
+      "amount": "250",
+      "description": "Prepare instruments for sterilization"
+    },
+    {
+      "id": "task_post",
+      "name": "Post-Sterilization",
+      "amount": "250",
+      "description": "Complete sterilization process"
+    }
+  ],
+  "inventoryCategories": [
+    {
+      "name": "Surgical Gloves",
+      "unit": "Box"
+    },
+    {
+      "name": "Syringes & Needles",
+      "unit": "Box"
+    },
+    {
+      "name": "Local Anaesthetics",
+      "unit": "Box"
+    },
+    {
+      "name": "Dental Burs & Drills",
+      "unit": "Piece"
+    },
+    {
+      "name": "Composite Resins",
+      "unit": "Syringe"
+    },
+    {
+      "name": "Impression Materials",
+      "unit": "Pack"
+    },
+    {
+      "name": "Sterilisation Pouches",
+      "unit": "Roll"
+    },
+    {
+      "name": "Face Masks",
+      "unit": "Box"
+    },
+    {
+      "name": "Cotton Rolls & Gauze",
+      "unit": "Pack"
+    },
+    {
+      "name": "GIC Cement",
+      "unit": "Pack"
+    },
+    {
+      "name": "Orthodontic Brackets",
+      "unit": "Kit"
+    },
+    {
+      "name": "Dental Floss",
+      "unit": "Roll"
+    },
+    {
+      "name": "X-Ray Films",
+      "unit": "Pack"
+    },
+    {
+      "name": "Antibiotics",
+      "unit": "Strip"
+    },
+    {
+      "name": "Analgesics",
+      "unit": "Strip"
+    },
+    {
+      "name": "Antiseptic Solution",
+      "unit": "Bottle"
+    }
+  ],
+  "workTypes": [
+    "Ceramic Crown",
+    "Zirconia Crown",
+    "Metal Crown",
+    "PFM Crown",
+    "Veneers",
+    "Laminates",
+    "Implant Crown",
+    "Implant Abutment",
+    "Denture - Complete",
+    "Denture - Partial",
+    "Bridge - 3 Unit",
+    "Bridge - 4 Unit",
+    "Inlay",
+    "Onlay",
+    "Orthodontic Appliance",
+    "Night Guard",
+    "Whitening Trays",
+    "Maryland Bridge",
+    "Post & Core",
+    "Wax-up"
+  ],
+  "stageTemplates": [
+    {
+      "name": "Teeth ceramic cap",
+      "description": "Fabrication of ceramic cap for teeth"
+    },
+    {
+      "name": "Crown preparation",
+      "description": "Tooth preparation for crown"
+    },
+    {
+      "name": "Implant placement",
+      "description": "Surgical placement of implant"
+    },
+    {
+      "name": "Try-in",
+      "description": "Trial fitting of prosthesis"
+    },
+    {
+      "name": "Final cementation",
+      "description": "Permanent cementation"
+    },
+    {
+      "name": "Wax-up",
+      "description": "Wax pattern fabrication"
+    },
+    {
+      "name": "Metal framework",
+      "description": "Metal coping / framework"
+    },
+    {
+      "name": "Opaque layer",
+      "description": "Application of opaque layer"
+    },
+    {
+      "name": "Porcelain build-up",
+      "description": "Layering of porcelain"
+    },
+    {
+      "name": "Final glaze",
+      "description": "Glazing and finishing"
+    },
+    {
+      "name": "Polishing",
+      "description": "Final polishing"
+    },
+    {
+      "name": "Shade matching",
+      "description": "Matching shade with adjacent teeth"
+    },
+    {
+      "name": "Bite registration",
+      "description": "Recording occlusion"
+    },
+    {
+      "name": "Impression taking",
+      "description": "Primary / secondary impression"
+    },
+    {
+      "name": "Model preparation",
+      "description": "Pouring and preparing model"
+    },
+    {
+      "name": "Die preparation",
+      "description": "Die cutting and ditching"
+    },
+    {
+      "name": "Articulation",
+      "description": "Mounting on articulator"
+    },
+    {
+      "name": "Coping trial",
+      "description": "Metal coping trial"
+    },
+    {
+      "name": "Bisque trial",
+      "description": "Porcelain bisque trial"
+    },
+    {
+      "name": "Occlusal adjustment",
+      "description": "Adjusting occlusion"
+    },
+    {
+      "name": "Veneer preparation",
+      "description": "Veneer tooth preparation"
+    },
+    {
+      "name": "Veneer bonding",
+      "description": "Bonding of veneer"
+    },
+    {
+      "name": "Denture try-in",
+      "description": "Try-in of denture"
+    },
+    {
+      "name": "Denture finishing",
+      "description": "Final finishing of denture"
+    },
+    {
+      "name": "Implant impression",
+      "description": "Open / closed tray impression"
+    },
+    {
+      "name": "Abutment selection",
+      "description": "Selection of abutment"
+    },
+    {
+      "name": "Framework try-in",
+      "description": "Framework try-in"
+    },
+    {
+      "name": "Staining & glazing",
+      "description": "Custom staining and glazing"
+    }
+  ],
+  "shades": [
+    {
+      "name": "A1",
+      "hexColor": "#F8E9C8"
+    },
+    {
+      "name": "A2",
+      "hexColor": "#F5E2B8"
+    },
+    {
+      "name": "A3",
+      "hexColor": "#F0D9A8"
+    },
+    {
+      "name": "A3.5",
+      "hexColor": "#E8C99A"
+    },
+    {
+      "name": "A4",
+      "hexColor": "#DDB98C"
+    },
+    {
+      "name": "B1",
+      "hexColor": "#FFF6CC"
+    },
+    {
+      "name": "B2",
+      "hexColor": "#FFF0B8"
+    },
+    {
+      "name": "B3",
+      "hexColor": "#F5E6A8"
+    },
+    {
+      "name": "B4",
+      "hexColor": "#E8D99A"
+    },
+    {
+      "name": "C1",
+      "hexColor": "#EDE8D8"
+    },
+    {
+      "name": "C2",
+      "hexColor": "#E5DDC8"
+    },
+    {
+      "name": "C3",
+      "hexColor": "#D8CCB0"
+    },
+    {
+      "name": "C4",
+      "hexColor": "#C9B99A"
+    },
+    {
+      "name": "D2",
+      "hexColor": "#F0E0D0"
+    },
+    {
+      "name": "D3",
+      "hexColor": "#E8D0B8"
+    },
+    {
+      "name": "D4",
+      "hexColor": "#D8C0A8"
+    },
+    {
+      "name": "Bleach",
+      "hexColor": "#FFFEF8"
+    },
+    {
+      "name": "BL1",
+      "hexColor": "#FFFEF0"
+    },
+    {
+      "name": "BL2",
+      "hexColor": "#FFF8E0"
+    },
+    {
+      "name": "BL3",
+      "hexColor": "#FFF0D0"
+    },
+    {
+      "name": "BL4",
+      "hexColor": "#FFE8C0"
+    }
+  ],
+  "procedures": [
+    {
+      "name": "ABRASION",
+      "defaultCost": 0
+    },
+    {
+      "name": "ABSORBABLE SUTURE",
+      "defaultCost": 600
+    },
+    {
+      "name": "ABUTMENT -ADIN",
+      "defaultCost": 3000
+    },
+    {
+      "name": "ABUTMENT ADIN",
+      "defaultCost": 2500
+    },
+    {
+      "name": "ABUTMENT SCREW CHANGED",
+      "defaultCost": 5000
+    },
+    {
+      "name": "ACRYLIC CROWN",
+      "defaultCost": 2000
+    },
+    {
+      "name": "AGE CERTIFICATE",
+      "defaultCost": 0
+    },
+    {
+      "name": "AIRFLOW SCALING",
+      "defaultCost": 3000
+    },
+    {
+      "name": "ALIGNER",
+      "defaultCost": 0
+    },
+    {
+      "name": "ALVEOPLASTY",
+      "defaultCost": 1000
+    },
+    {
+      "name": "AMFLOR MOUTHWASH",
+      "defaultCost": 200
+    },
+    {
+      "name": "Anterior Spilinting",
+      "defaultCost": 3500
+    },
+    {
+      "name": "ANTERIOR BITE PLAN",
+      "defaultCost": 5000
+    },
+    {
+      "name": "ANTERIOR CROSSBITE C...",
+      "defaultCost": 0
+    },
+    {
+      "name": "ANTERIOR TOOTH REPLA...",
+      "defaultCost": 60000
+    },
+    {
+      "name": "ANTERIOR TOOTH REPLA...",
+      "defaultCost": 65000
+    },
+    {
+      "name": "ARCH BAR FIXATION",
+      "defaultCost": 50000
+    },
+    {
+      "name": "ARCH WIRE",
+      "defaultCost": 0
+    },
+    {
+      "name": "ball head implant an...",
+      "defaultCost": 15000
+    },
+    {
+      "name": "BAND REFIXATION",
+      "defaultCost": 300
+    },
+    {
+      "name": "BASAL IMPLANT",
+      "defaultCost": 20000
+    },
+    {
+      "name": "Bgb bvvvvvvvvvvvvvvv...",
+      "defaultCost": 0
+    },
+    {
+      "name": "BI CORTICAL IMPLANT",
+      "defaultCost": 20000
+    },
+    {
+      "name": "BIO -OSS(COLLOGEN)",
+      "defaultCost": 5000
+    },
+    {
+      "name": "BIO OSS",
+      "defaultCost": 9700
+    },
+    {
+      "name": "BIOPSY",
+      "defaultCost": 2000
+    },
+    {
+      "name": "BLANCONE BLEACH",
+      "defaultCost": 15000
+    },
+    {
+      "name": "BLANCONE POWER TOOTH...",
+      "defaultCost": 15000
+    },
+    {
+      "name": "BLEACHING BOOST",
+      "defaultCost": 8000
+    },
+    {
+      "name": "BLEACHING SYRINGE (GEL)",
+      "defaultCost": 2000
+    },
+    {
+      "name": "BLEACHING TRAY",
+      "defaultCost": 2000
+    },
+    {
+      "name": "blood sugar test",
+      "defaultCost": 300
+    },
+    {
+      "name": "BONE GRAFT",
+      "defaultCost": 0
+    },
+    {
+      "name": "BONE GRAFT PLACED & ...",
+      "defaultCost": 30000
+    },
+    {
+      "name": "BONE SUBSTITUE - GEI...",
+      "defaultCost": 15000
+    },
+    {
+      "name": "Bone substitute material",
+      "defaultCost": 1200
+    },
+    {
+      "name": "BONE TRIMMING",
+      "defaultCost": 1000
+    },
+    {
+      "name": "BONY SPICULES",
+      "defaultCost": 500
+    },
+    {
+      "name": "BRACKET RE FIXATION",
+      "defaultCost": 500
+    },
+    {
+      "name": "BRACKET REMOVAL",
+      "defaultCost": 1500
+    },
+    {
+      "name": "CAP FIXATION",
+      "defaultCost": 0
+    },
+    {
+      "name": "CAP REFIXATION",
+      "defaultCost": 1000
+    },
+    {
+      "name": "CAP SPLINT WITH ANTE...",
+      "defaultCost": 3000
+    },
+    {
+      "name": "CAP SPLINT WITH TOOT...",
+      "defaultCost": 1500
+    },
+    {
+      "name": "caps splint",
+      "defaultCost": 1500
+    },
+    {
+      "name": "Cast Partial Denture",
+      "defaultCost": 0
+    },
+    {
+      "name": "CAVITY FILLING",
+      "defaultCost": 1000
+    },
+    {
+      "name": "CBCT",
+      "defaultCost": 1000
+    },
+    {
+      "name": "CBCT AND OPG",
+      "defaultCost": 1500
+    },
+    {
+      "name": "CERAIMC CROWN WITH INLAY",
+      "defaultCost": 4500
+    },
+    {
+      "name": "CERAMIC CROWN REPAIR",
+      "defaultCost": 1000
+    },
+    {
+      "name": "CERAMIC CROWN ( CAP ) -P",
+      "defaultCost": 3500
+    },
+    {
+      "name": "CERAMIC CROWN (CAD-CAM)",
+      "defaultCost": 4000
+    },
+    {
+      "name": "CERAMIC CROWN REPEAT...",
+      "defaultCost": 1000
+    },
+    {
+      "name": "CERAMIC FACING CROWN",
+      "defaultCost": 0
+    },
+    {
+      "name": "CERMAIC CROWN (CAP)-...",
+      "defaultCost": 0
+    },
+    {
+      "name": "CERMAIC CROWN (CAP)-P",
+      "defaultCost": 4000
+    },
+    {
+      "name": "CERVICAL ABRASION FI...",
+      "defaultCost": 500
+    },
+    {
+      "name": "CHEERIO",
+      "defaultCost": 70
+    },
+    {
+      "name": "CHEQUE RETURN BANK F...",
+      "defaultCost": 200
+    },
+    {
+      "name": "CHIN CAP",
+      "defaultCost": 2000
+    },
+    {
+      "name": "CHIN CUP APPLIANCE",
+      "defaultCost": 5000
+    },
+    {
+      "name": "CLEAR ALIGNER",
+      "defaultCost": 0
+    },
+    {
+      "name": "CLOHEX PLUS MOUTHWASH",
+      "defaultCost": 90
+    },
+    {
+      "name": "COLGATE PASTE",
+      "defaultCost": 100
+    },
+    {
+      "name": "COLLAGEN PLUG",
+      "defaultCost": 1000
+    },
+    {
+      "name": "complete denture",
+      "defaultCost": 25000
+    },
+    {
+      "name": "COMPLETE DENTURE REPAIR",
+      "defaultCost": 1000
+    },
+    {
+      "name": "COMPLETE DENTURE UPPER",
+      "defaultCost": 10000
+    },
+    {
+      "name": "COMPLETE DENTURE- LOWER",
+      "defaultCost": 10000
+    },
+    {
+      "name": "COMPOSITE BITE FOR P...",
+      "defaultCost": 500
+    },
+    {
+      "name": "COMPOSITE FILLING ( ...",
+      "defaultCost": 400
+    },
+    {
+      "name": "COMPOSITE-MID LINE D...",
+      "defaultCost": 500
+    },
+    {
+      "name": "Consultation",
+      "defaultCost": 300
+    },
+    {
+      "name": "CORE BUILD-UP",
+      "defaultCost": 0
+    },
+    {
+      "name": "CORE FILLING",
+      "defaultCost": 1500
+    },
+    {
+      "name": "CORE FILLING - METAL",
+      "defaultCost": 1500
+    },
+    {
+      "name": "CORONOPLASTY",
+      "defaultCost": 5000
+    },
+    {
+      "name": "crowm material",
+      "defaultCost": 1500
+    },
+    {
+      "name": "CROWN",
+      "defaultCost": 2000
+    },
+    {
+      "name": "CROWN - ACRALIC",
+      "defaultCost": 2000
+    },
+    {
+      "name": "CROWN AND BRIDGE",
+      "defaultCost": 4000
+    },
+    {
+      "name": "CROWN AND BRIDGE REF...",
+      "defaultCost": 700
+    },
+    {
+      "name": "CROWN LENGTHENING",
+      "defaultCost": 0
+    },
+    {
+      "name": "CROWN REFIXATION",
+      "defaultCost": 500
+    },
+    {
+      "name": "CROWN REMOVAL",
+      "defaultCost": 500
+    },
+    {
+      "name": "CROWN- ZIRCONIUM",
+      "defaultCost": 7000
+    },
+    {
+      "name": "CUSTOMIZE ABUTMENT",
+      "defaultCost": 0
+    },
+    {
+      "name": "CYST ENUCLEATION",
+      "defaultCost": 4000
+    },
+    {
+      "name": "CYST ENUCLEATION AND...",
+      "defaultCost": 10000
+    },
+    {
+      "name": "DAMON MALOCCLUSION C...",
+      "defaultCost": 60000
+    },
+    {
+      "name": "DEBONDING",
+      "defaultCost": 2000
+    },
+    {
+      "name": "Dental Implant",
+      "defaultCost": 15000
+    },
+    {
+      "name": "DENTAL IMPLANT WITH ...",
+      "defaultCost": 20000
+    },
+    {
+      "name": "DENTAL STONE MODEL",
+      "defaultCost": 500
+    },
+    {
+      "name": "DENTCARE ZIRCONIA SU...",
+      "defaultCost": 10000
+    },
+    {
+      "name": "DENTO ALVELOLAR # LOWER",
+      "defaultCost": 0
+    },
+    {
+      "name": "DENTOALVEOLAR FRACTU...",
+      "defaultCost": 30000
+    },
+    {
+      "name": "DENTURE REPAIR - UPPER",
+      "defaultCost": 2000
+    },
+    {
+      "name": "DENTURE ADHESIVE",
+      "defaultCost": 315
+    },
+    {
+      "name": "DENTURE BASE",
+      "defaultCost": 1000
+    },
+    {
+      "name": "DENTURE HARD LINER",
+      "defaultCost": 2000
+    },
+    {
+      "name": "DENTURE REPAIR",
+      "defaultCost": 500
+    },
+    {
+      "name": "DENTURE TRIMMING",
+      "defaultCost": 500
+    },
+    {
+      "name": "DENTURE UPPER AND LO...",
+      "defaultCost": 20000
+    },
+    {
+      "name": "DIGITAL INTRA ORAL SCAN",
+      "defaultCost": 2000
+    },
+    {
+      "name": "DIGITAL OPG ( 2D PAN i )",
+      "defaultCost": 500
+    },
+    {
+      "name": "DMLS METAL CROWN",
+      "defaultCost": 2500
+    },
+    {
+      "name": "DMLS- CERAMIC CROWN ...",
+      "defaultCost": 5000
+    },
+    {
+      "name": "DRY SOCKET- ZnOE PACK",
+      "defaultCost": 300
+    },
+    {
+      "name": "DUAL RESTORATION",
+      "defaultCost": 1000
+    },
+    {
+      "name": "DUESTOM",
+      "defaultCost": 118
+    },
+    {
+      "name": "EASY ORTHO",
+      "defaultCost": 2000
+    },
+    {
+      "name": "ENAMELOPLASTY",
+      "defaultCost": 200
+    },
+    {
+      "name": "ENDOCROWN",
+      "defaultCost": 10000
+    },
+    {
+      "name": "ENTRANCE FILLING (CO...",
+      "defaultCost": 1000
+    },
+    {
+      "name": "ENTRANCE FILLING - A...",
+      "defaultCost": 1000
+    },
+    {
+      "name": "EXCISION",
+      "defaultCost": 2500
+    },
+    {
+      "name": "Extraction",
+      "defaultCost": 1000
+    },
+    {
+      "name": "EXTRACTION - REMNANT...",
+      "defaultCost": 1000
+    },
+    {
+      "name": "EXTRACTION -TOOTH PART",
+      "defaultCost": 500
+    },
+    {
+      "name": "EXTRACTION FOLLOWED ...",
+      "defaultCost": 3000
+    },
+    {
+      "name": "EXTRACTION FOLLOWED ...",
+      "defaultCost": 2000
+    },
+    {
+      "name": "EXTRACTION FRACTURED...",
+      "defaultCost": 1000
+    },
+    {
+      "name": "EXTRACTION WITH SUTURE",
+      "defaultCost": 1000
+    },
+    {
+      "name": "EXTRACTION- PARA-MOLAR",
+      "defaultCost": 1000
+    },
+    {
+      "name": "F A",
+      "defaultCost": 4000
+    },
+    {
+      "name": "FA CHECKUP",
+      "defaultCost": 300
+    },
+    {
+      "name": "FA ORTHO CHECK UP",
+      "defaultCost": 300
+    },
+    {
+      "name": "FA-LINGUAL",
+      "defaultCost": 45000
+    },
+    {
+      "name": "FA-METAL",
+      "defaultCost": 20000
+    },
+    {
+      "name": "FA-SELF LIGATING -TO...",
+      "defaultCost": 0
+    },
+    {
+      "name": "FA-SELF LIGATING METAL",
+      "defaultCost": 35000
+    },
+    {
+      "name": "FA-SELF LIGATING SMA...",
+      "defaultCost": 65000
+    },
+    {
+      "name": "FA-TOOTH COLOUR",
+      "defaultCost": 20000
+    },
+    {
+      "name": "FILLING - CIMPOSITE ...",
+      "defaultCost": 1000
+    },
+    {
+      "name": "FILLING - GIC FILLING",
+      "defaultCost": 600
+    },
+    {
+      "name": "FILLING - IONOFIL MOLAR",
+      "defaultCost": 1000
+    },
+    {
+      "name": "FILLING - TYPE 7 GC...",
+      "defaultCost": 1000
+    },
+    {
+      "name": "FILLING - TYPE 7 ( W...",
+      "defaultCost": 1000
+    },
+    {
+      "name": "Filling or root cana...",
+      "defaultCost": 4000
+    },
+    {
+      "name": "FILLING- CAPSULE EQU...",
+      "defaultCost": 1000
+    },
+    {
+      "name": "FILLING- CERVICAL C...",
+      "defaultCost": 500
+    },
+    {
+      "name": "FILLING- COMPOSITE RESIN",
+      "defaultCost": 800
+    },
+    {
+      "name": "FILLING- COMPOSITE R...",
+      "defaultCost": 1000
+    },
+    {
+      "name": "FILLING- GIC TYPE 9 ...",
+      "defaultCost": 900
+    },
+    {
+      "name": "FILLING- IONOFIL- MOLAR",
+      "defaultCost": 800
+    },
+    {
+      "name": "FILLING- TYPE 7 (PINK )",
+      "defaultCost": 1000
+    },
+    {
+      "name": "FILLING- ZNOE",
+      "defaultCost": 300
+    },
+    {
+      "name": "FILLING-GIC TYPE 9 EXTRA",
+      "defaultCost": 800
+    },
+    {
+      "name": "FILLING-GIC TYPE 9 E...",
+      "defaultCost": 1000
+    },
+    {
+      "name": "FILLING-HY BOND RESI...",
+      "defaultCost": 1000
+    },
+    {
+      "name": "FILLINGS",
+      "defaultCost": 1000
+    },
+    {
+      "name": "FIXED & REMOVABLE RE...",
+      "defaultCost": 5000
+    },
+    {
+      "name": "FIXED APPILANCE - METAL",
+      "defaultCost": 27000
+    },
+    {
+      "name": "fixed retainer",
+      "defaultCost": 3500
+    },
+    {
+      "name": "FIXED TOUNGE GRIP AP...",
+      "defaultCost": 3500
+    },
+    {
+      "name": "FLAP INCISION",
+      "defaultCost": 200
+    },
+    {
+      "name": "Flap surgery",
+      "defaultCost": 10000
+    },
+    {
+      "name": "Flap Surgery with Graft",
+      "defaultCost": 0
+    },
+    {
+      "name": "FLOSAL",
+      "defaultCost": 32100
+    },
+    {
+      "name": "FLOURIDE VARNISH",
+      "defaultCost": 500
+    },
+    {
+      "name": "FLUORIDE VARNISH",
+      "defaultCost": 1000
+    },
+    {
+      "name": "Fluroide Application",
+      "defaultCost": 0
+    },
+    {
+      "name": "FPD",
+      "defaultCost": 500
+    },
+    {
+      "name": "FPD ACRALIC",
+      "defaultCost": 1500
+    },
+    {
+      "name": "FPD ACRLIC FACING- METAL",
+      "defaultCost": 2000
+    },
+    {
+      "name": "FPD CERAMIC REFIXATION",
+      "defaultCost": 1000
+    },
+    {
+      "name": "FPD CERAMIC-P",
+      "defaultCost": 3500
+    },
+    {
+      "name": "FPD METAL",
+      "defaultCost": 0
+    },
+    {
+      "name": "FPD REFIXATION",
+      "defaultCost": 600
+    },
+    {
+      "name": "FPD REMOVAL",
+      "defaultCost": 500
+    },
+    {
+      "name": "FPD ZIRCONIUM CERAMIC",
+      "defaultCost": 7000
+    },
+    {
+      "name": "FRENECTOMY",
+      "defaultCost": 2000
+    },
+    {
+      "name": "FULL MOUTH ENAMELOP...",
+      "defaultCost": 1000
+    },
+    {
+      "name": "FULL MOUTH ORAL PROP...",
+      "defaultCost": 2000
+    },
+    {
+      "name": "FULL MOUTH REHABILIT...",
+      "defaultCost": 0
+    },
+    {
+      "name": "G - CAM CROWN",
+      "defaultCost": 6000
+    },
+    {
+      "name": "G-CAM CROWN",
+      "defaultCost": 8000
+    },
+    {
+      "name": "G-CAM INLAY",
+      "defaultCost": 0
+    },
+    {
+      "name": "GAP FILLING",
+      "defaultCost": 200
+    },
+    {
+      "name": "GEL METROHEX",
+      "defaultCost": 30
+    },
+    {
+      "name": "GIC ( TYPE VII GLASS...",
+      "defaultCost": 1000
+    },
+    {
+      "name": "GIC FILLING - TYPE 7...",
+      "defaultCost": 1000
+    },
+    {
+      "name": "gingival curettage",
+      "defaultCost": 4800
+    },
+    {
+      "name": "GINGIVECTOMY",
+      "defaultCost": 0
+    },
+    {
+      "name": "GINGIVOPLASTY",
+      "defaultCost": 0
+    },
+    {
+      "name": "HABIT BREAKING APPLIANCE",
+      "defaultCost": 0
+    },
+    {
+      "name": "Hard Splint 1mm",
+      "defaultCost": 1500
+    },
+    {
+      "name": "HARD SPLINT RETAINER",
+      "defaultCost": 2000
+    },
+    {
+      "name": "HAWLEYS",
+      "defaultCost": 4000
+    },
+    {
+      "name": "HAWLEYS WITH ANTERIO...",
+      "defaultCost": 5000
+    },
+    {
+      "name": "HEALING CAP",
+      "defaultCost": 2000
+    },
+    {
+      "name": "HYBRID SMART MOUTH GUARD",
+      "defaultCost": 5000
+    },
+    {
+      "name": "HYBRID TEETH",
+      "defaultCost": 0
+    },
+    {
+      "name": "HYDENT PRO",
+      "defaultCost": 150
+    },
+    {
+      "name": "HYDENT-K PASTE",
+      "defaultCost": 80
+    },
+    {
+      "name": "I BAR WITH INTERIM TEETH",
+      "defaultCost": 20000
+    },
+    {
+      "name": "IMPACTION FOLLOWED B...",
+      "defaultCost": 10000
+    },
+    {
+      "name": "IMPALNMT CROWN - CER...",
+      "defaultCost": 5000
+    },
+    {
+      "name": "IMPLANT - ADIN",
+      "defaultCost": 15000
+    },
+    {
+      "name": "IMPLANT - HYBRID TEE...",
+      "defaultCost": 10000
+    },
+    {
+      "name": "IMPLANT ABUTMENT",
+      "defaultCost": 5000
+    },
+    {
+      "name": "IMPLANT CROWN",
+      "defaultCost": 6000
+    },
+    {
+      "name": "IMPLANT CROWN - ZIRC...",
+      "defaultCost": 8000
+    },
+    {
+      "name": "IMPLANT CROWN WITH A...",
+      "defaultCost": 5000
+    },
+    {
+      "name": "IMPLANT EXPLANTATION",
+      "defaultCost": 0
+    },
+    {
+      "name": "IMPLANT OVER DENTURE...",
+      "defaultCost": 1500
+    },
+    {
+      "name": "IMPLANT REMOVAL",
+      "defaultCost": 5000
+    },
+    {
+      "name": "IMPLANT TEMP CROWN",
+      "defaultCost": 2000
+    },
+    {
+      "name": "IMPLANT TEMPORARY TO...",
+      "defaultCost": 2000
+    },
+    {
+      "name": "IMPLANT WITH ATTCHME...",
+      "defaultCost": 25000
+    },
+    {
+      "name": "IMPLANT WITH TOOTH R...",
+      "defaultCost": 0
+    },
+    {
+      "name": "IMPLANT- INTERIM TEETH",
+      "defaultCost": 5000
+    },
+    {
+      "name": "IMPLANT- METAL BAR",
+      "defaultCost": 15000
+    },
+    {
+      "name": "IMPLANT- METAL BAR W...",
+      "defaultCost": 30000
+    },
+    {
+      "name": "IMPLANT-SCREW RETAIN...",
+      "defaultCost": 1500
+    },
+    {
+      "name": "incision and drainge",
+      "defaultCost": 100
+    },
+    {
+      "name": "inlay",
+      "defaultCost": 1000
+    },
+    {
+      "name": "INLAY REFIXING",
+      "defaultCost": 1000
+    },
+    {
+      "name": "INLAY-METAL",
+      "defaultCost": 2000
+    },
+    {
+      "name": "INTERDENTAL BRUSH",
+      "defaultCost": 180
+    },
+    {
+      "name": "INTERIM CROWN AND BRIDGE",
+      "defaultCost": 2000
+    },
+    {
+      "name": "INTERIM DENTURE",
+      "defaultCost": 20000
+    },
+    {
+      "name": "INTERIM TEETH",
+      "defaultCost": 2000
+    },
+    {
+      "name": "INVISALIGN",
+      "defaultCost": 0
+    },
+    {
+      "name": "INVISALIGN GO",
+      "defaultCost": 120000
+    },
+    {
+      "name": "IOPA",
+      "defaultCost": 300
+    },
+    {
+      "name": "IOPA - RVG XRAY",
+      "defaultCost": 300
+    },
+    {
+      "name": "JC -CERAMIC",
+      "defaultCost": 2000
+    },
+    {
+      "name": "JC VITALIUM",
+      "defaultCost": 900
+    },
+    {
+      "name": "KIDODENT XP",
+      "defaultCost": 180
+    },
+    {
+      "name": "Laminates & Veneers",
+      "defaultCost": 7000
+    },
+    {
+      "name": "LASER CROWN LENGTHENING",
+      "defaultCost": 3000
+    },
+    {
+      "name": "LASER DE PIGMENTATION",
+      "defaultCost": 5000
+    },
+    {
+      "name": "Laser disinfection",
+      "defaultCost": 7000
+    },
+    {
+      "name": "LASER EXCISION",
+      "defaultCost": 5000
+    },
+    {
+      "name": "LASER FRENECTOMY",
+      "defaultCost": 5000
+    },
+    {
+      "name": "LASER OPERCULECTOMY",
+      "defaultCost": 2000
+    },
+    {
+      "name": "LASER POCKET DISINFE...",
+      "defaultCost": 10000
+    },
+    {
+      "name": "LC COMPOSITE (IPS EM...",
+      "defaultCost": 2000
+    },
+    {
+      "name": "LC COMPOSITE (IVOCLA...",
+      "defaultCost": 0
+    },
+    {
+      "name": "LIGHT CURE COMPOSITE...",
+      "defaultCost": 1000
+    },
+    {
+      "name": "LINGUAL FRENECTOMY",
+      "defaultCost": 4500
+    },
+    {
+      "name": "LIP BUMPER",
+      "defaultCost": 2000
+    },
+    {
+      "name": "LOWER FIXED FULL ARC...",
+      "defaultCost": 160000
+    },
+    {
+      "name": "LOWER FULL ARCH REHA...",
+      "defaultCost": 150000
+    },
+    {
+      "name": "LOWER HAWLEYS",
+      "defaultCost": 2500
+    },
+    {
+      "name": "MALO BRIDGE",
+      "defaultCost": 0
+    },
+    {
+      "name": "MALOCCLUSION CORRECTION",
+      "defaultCost": 45000
+    },
+    {
+      "name": "MALOCCLUSION CORRECT...",
+      "defaultCost": 50000
+    },
+    {
+      "name": "MARSUPIALIZATION",
+      "defaultCost": 0
+    },
+    {
+      "name": "MARYLAND BRIDGE - ZI...",
+      "defaultCost": 0
+    },
+    {
+      "name": "MARYLAND BRIDGE- CERAMIC",
+      "defaultCost": 0
+    },
+    {
+      "name": "MEASUREMENT-ALGINATE...",
+      "defaultCost": 1000
+    },
+    {
+      "name": "medicines",
+      "defaultCost": 0
+    },
+    {
+      "name": "METAL ABUTMENR",
+      "defaultCost": 3000
+    },
+    {
+      "name": "METAL COPPING",
+      "defaultCost": 1500
+    },
+    {
+      "name": "METAL CROWN",
+      "defaultCost": 2000
+    },
+    {
+      "name": "METAL CROWN REFIXATION",
+      "defaultCost": 500
+    },
+    {
+      "name": "METAL POST",
+      "defaultCost": 1500
+    },
+    {
+      "name": "MID-LINE DIASTEMA CL...",
+      "defaultCost": 3500
+    },
+    {
+      "name": "MILK TEETH EXTRACTION",
+      "defaultCost": 700
+    },
+    {
+      "name": "MINOR SURGICAL PROCE...",
+      "defaultCost": 48000
+    },
+    {
+      "name": "MOLAR BAND LUTING",
+      "defaultCost": 0
+    },
+    {
+      "name": "MTA PLACEMENT",
+      "defaultCost": 1500
+    },
+    {
+      "name": "MUCOCELE SURIGICAL E...",
+      "defaultCost": 4500
+    },
+    {
+      "name": "MULTIUNIT ABUTMENT",
+      "defaultCost": 0
+    },
+    {
+      "name": "MYOFUNCTIONAL APPLIANCE",
+      "defaultCost": 5000
+    },
+    {
+      "name": "MYOFUNCTIONAL APPLIA...",
+      "defaultCost": 5000
+    },
+    {
+      "name": "NOBEL BIOCARE DENTAL...",
+      "defaultCost": 35000
+    },
+    {
+      "name": "NOBEL BIOCARE IMPLANT",
+      "defaultCost": 35000
+    },
+    {
+      "name": "NON OSSEOINTEGRATED ...",
+      "defaultCost": 3000
+    },
+    {
+      "name": "NOVABONE (Bioactive ...",
+      "defaultCost": 8000
+    },
+    {
+      "name": "NOVABONE PUTTY",
+      "defaultCost": 8000
+    },
+    {
+      "name": "nvisalign® Clear Ali...",
+      "defaultCost": 150000
+    },
+    {
+      "name": "OCCLUSAL REDUCTION I...",
+      "defaultCost": 500
+    },
+    {
+      "name": "oden",
+      "defaultCost": 750
+    },
+    {
+      "name": "OLD CROWN SCREW ACCE...",
+      "defaultCost": 1500
+    },
+    {
+      "name": "OPERCULECTOMY",
+      "defaultCost": 1000
+    },
+    {
+      "name": "OPERTCULECTOMY",
+      "defaultCost": 1000
+    },
+    {
+      "name": "OPG AND CONSULTATION",
+      "defaultCost": 500
+    },
+    {
+      "name": "ORAHEX PLUS MOUTHWASH",
+      "defaultCost": 60
+    },
+    {
+      "name": "ORAL -B SESITIVE SUP...",
+      "defaultCost": 50
+    },
+    {
+      "name": "ORAL -B TOOTH BRUSH",
+      "defaultCost": 50
+    },
+    {
+      "name": "ORAL PROPHYLAXIS",
+      "defaultCost": 2000
+    },
+    {
+      "name": "ORAL SCREEN",
+      "defaultCost": 2500
+    },
+    {
+      "name": "ORAL-B TOOTH BRUSH F...",
+      "defaultCost": 40
+    },
+    {
+      "name": "ortho continous trea...",
+      "defaultCost": 6000
+    },
+    {
+      "name": "ORTHO IMPRESSION",
+      "defaultCost": 1000
+    },
+    {
+      "name": "ORTHO- BRUSH",
+      "defaultCost": 100
+    },
+    {
+      "name": "ORTHODONTIC BRUSH",
+      "defaultCost": 50
+    },
+    {
+      "name": "ORTHOPANTOMOGRAM",
+      "defaultCost": 500
+    },
+    {
+      "name": "PERI APICAL SURGERY",
+      "defaultCost": 3000
+    },
+    {
+      "name": "PERI CORONAL FLAP EX...",
+      "defaultCost": 1000
+    },
+    {
+      "name": "pit and fissure sealant",
+      "defaultCost": 500
+    },
+    {
+      "name": "plate removal",
+      "defaultCost": 8000
+    },
+    {
+      "name": "PMMA CROWN",
+      "defaultCost": 2000
+    },
+    {
+      "name": "PMMA CROWN AND BRIDGE",
+      "defaultCost": 2000
+    },
+    {
+      "name": "Polident",
+      "defaultCost": 300
+    },
+    {
+      "name": "PORCELAIN JACKET",
+      "defaultCost": 5000
+    },
+    {
+      "name": "PORCELINE LAMINATE",
+      "defaultCost": 15000
+    },
+    {
+      "name": "POST",
+      "defaultCost": 0
+    },
+    {
+      "name": "POST &CORE",
+      "defaultCost": 2000
+    },
+    {
+      "name": "POST REFIXATION",
+      "defaultCost": 1000
+    },
+    {
+      "name": "POST-FIBRE",
+      "defaultCost": 2000
+    },
+    {
+      "name": "POSTERIOR BITE PLANE",
+      "defaultCost": 50000
+    },
+    {
+      "name": "PREMIUM- upper and l...",
+      "defaultCost": 6000
+    },
+    {
+      "name": "Provisional fixed pa...",
+      "defaultCost": 25000
+    },
+    {
+      "name": "PTERYGOID IMPLANT",
+      "defaultCost": 25000
+    },
+    {
+      "name": "PULP CAPPING + IONOS...",
+      "defaultCost": 1000
+    },
+    {
+      "name": "PULP THERAPY",
+      "defaultCost": 0
+    },
+    {
+      "name": "PULP THERAPY WITH ST...",
+      "defaultCost": 5000
+    },
+    {
+      "name": "PULPECTOMY",
+      "defaultCost": 3000
+    },
+    {
+      "name": "PULPECTOMY + COMPOSI...",
+      "defaultCost": 3500
+    },
+    {
+      "name": "PULPECTOMY WITH STAI...",
+      "defaultCost": 5000
+    },
+    {
+      "name": "PULPOTOMY WITH STAIN...",
+      "defaultCost": 0
+    },
+    {
+      "name": "PULPTOMY",
+      "defaultCost": 1500
+    },
+    {
+      "name": "RCT-CLOSED DRESSING",
+      "defaultCost": 0
+    },
+    {
+      "name": "RCT-OBTURATION",
+      "defaultCost": 0
+    },
+    {
+      "name": "RE ROOT CANAL TREAMENT",
+      "defaultCost": 4500
+    },
+    {
+      "name": "RE TREATMENT - RCT W...",
+      "defaultCost": 4500
+    },
+    {
+      "name": "RE- ROOT CANAL TREATMENT WITH BIO CERAMIC SEALER - CERASEAL",
+      "defaultCost": 4500
+    },
+    {
+      "name": "REFIXATION-ZIRCONIUM CROWN/FPD",
+      "defaultCost": 500
+    },
+    {
+      "name": "removable anterior biteplan",
+      "defaultCost": 5000
+    },
+    {
+      "name": "REMOVABLE DENTURE BASE",
+      "defaultCost": 1000
+    },
+    {
+      "name": "REMOVABLE PARTIAL DENTURE 5",
+      "defaultCost": 5000
+    },
+    {
+      "name": "removable retainer",
+      "defaultCost": 2500
+    },
+    {
+      "name": "REMOVABLE TOOTH REPLACEMENT",
+      "defaultCost": 1000
+    },
+    {
+      "name": "REMOVABLE TOOTH REPLACEMENT UPPER & LOWER",
+      "defaultCost": 0
+    },
+    {
+      "name": "Removal Full Mouth Complete Denture",
+      "defaultCost": 20000
+    },
+    {
+      "name": "Removal Partial Dentures",
+      "defaultCost": 500
+    },
+    {
+      "name": "RETAINER CORRECTION",
+      "defaultCost": 500
+    },
+    {
+      "name": "retainer removal",
+      "defaultCost": 800
+    },
+    {
+      "name": "REXIDIN M FORTE GEL",
+      "defaultCost": 45
+    },
+    {
+      "name": "REXIDIN-M FORTE GEL",
+      "defaultCost": 82
+    },
+    {
+      "name": "REXIDINE M FORTE GEL",
+      "defaultCost": 98
+    },
+    {
+      "name": "ROOT CANAL TREAMENT PACKAGE WITH ZIRCONIUM CROWN",
+      "defaultCost": 12000
+    },
+    {
+      "name": "ROOT CANAL TREATMENT - SESSION 1 (ACCESS OPENING )",
+      "defaultCost": 3000
+    },
+    {
+      "name": "ROOT CANAL TREATMENT - SESSION 2 (BMP)",
+      "defaultCost": 4000
+    },
+    {
+      "name": "ROOT CANAL TREATMENT WITH BIO CERAMIC SEALER",
+      "defaultCost": 0
+    },
+    {
+      "name": "Root canal treatment with bio ceramic sealer ( CERASEAL )",
+      "defaultCost": 4000
+    },
+    {
+      "name": "ROOT CANAL TREATMENT-SESSION 3 (OBTURATION)",
+      "defaultCost": 3000
+    },
+    {
+      "name": "ROOT PLANNING",
+      "defaultCost": 0
+    },
+    {
+      "name": "RPD REPAIR",
+      "defaultCost": 1000
+    },
+    {
+      "name": "RPD CLASP REPAIR",
+      "defaultCost": 800
+    },
+    {
+      "name": "rpd repair",
+      "defaultCost": 500
+    },
+    {
+      "name": "RPD TRIMMING",
+      "defaultCost": 0
+    },
+    {
+      "name": "RPD UPPER AND LOWER",
+      "defaultCost": 20000
+    },
+    {
+      "name": "RPD-TOOTH ATTACHEMENT",
+      "defaultCost": 0
+    },
+    {
+      "name": "SAFE ENDO TYPE",
+      "defaultCost": 9700
+    },
+    {
+      "name": "SCALING (TOOTH CLEANING)",
+      "defaultCost": 1000
+    },
+    {
+      "name": "SCALING WITH FLOUROSIS POLISHING",
+      "defaultCost": 1000
+    },
+    {
+      "name": "SCALING WITH LASER DISINFECTION",
+      "defaultCost": 5000
+    },
+    {
+      "name": "SCALING( TEETH CLEANING) AND TOOTH POLISHING",
+      "defaultCost": 1000
+    },
+    {
+      "name": "SCANNING OF TEETH",
+      "defaultCost": 0
+    },
+    {
+      "name": "SCANNING REPORTS",
+      "defaultCost": 200
+    },
+    {
+      "name": "SCREW RETAINED CEMENTED CROWN WITH TITANIUM ABUTMENT",
+      "defaultCost": 5000
+    },
+    {
+      "name": "SCREW RETAINED IMPLANT CERAMIC CROWN",
+      "defaultCost": 6000
+    },
+    {
+      "name": "SCREW RETAINED IMPLANT ZIRCONIUM CROWN",
+      "defaultCost": 7000
+    },
+    {
+      "name": "SENSODENT-K PLUS PASTE",
+      "defaultCost": 120
+    },
+    {
+      "name": "SENSODYNE PASTE",
+      "defaultCost": 150
+    },
+    {
+      "name": "SILVER AMALGAM - CAPSULE",
+      "defaultCost": 1000
+    },
+    {
+      "name": "SM FIBRO CAPSULE",
+      "defaultCost": 300
+    },
+    {
+      "name": "soft splint",
+      "defaultCost": 2000
+    },
+    {
+      "name": "SPACE CLOSER BY LC COMPOSITE",
+      "defaultCost": 2000
+    },
+    {
+      "name": "Space Maintainer",
+      "defaultCost": 0
+    },
+    {
+      "name": "SPLINT - METAAL STRIPS",
+      "defaultCost": 4500
+    },
+    {
+      "name": "SPLINT -METAL",
+      "defaultCost": 4500
+    },
+    {
+      "name": "SPLINT REMOVAL",
+      "defaultCost": 0
+    },
+    {
+      "name": "SPLINT REPAIR",
+      "defaultCost": 1000
+    },
+    {
+      "name": "SPLINT WITH CO-AXIAL WIRE",
+      "defaultCost": 4500
+    },
+    {
+      "name": "Splinting",
+      "defaultCost": 0
+    },
+    {
+      "name": "STAINLESS STEEL CROWN",
+      "defaultCost": 2000
+    },
+    {
+      "name": "STIM -FLOSSERS",
+      "defaultCost": 70
+    },
+    {
+      "name": "stim brush",
+      "defaultCost": 0
+    },
+    {
+      "name": "STIM FLOSS",
+      "defaultCost": 125
+    },
+    {
+      "name": "STIM ORTHODONTIC BRUSH",
+      "defaultCost": 70
+    },
+    {
+      "name": "stim unique ortho brush",
+      "defaultCost": 960
+    },
+    {
+      "name": "SUGAR TEST",
+      "defaultCost": 50
+    },
+    {
+      "name": "SURGICAL EXTRACTION",
+      "defaultCost": 1500
+    },
+    {
+      "name": "SUTURE MATERIAL",
+      "defaultCost": 500
+    },
+    {
+      "name": "SUTURE REMOVAL",
+      "defaultCost": 0
+    },
+    {
+      "name": "TEMPORARY CAP",
+      "defaultCost": 500
+    },
+    {
+      "name": "TEMPORARY FILLING",
+      "defaultCost": 300
+    },
+    {
+      "name": "TEMPORARY FIXED TOOTH REPLACEMENT",
+      "defaultCost": 2000
+    },
+    {
+      "name": "TONGUE TIE ( LINGUAL FRENECTOMY )",
+      "defaultCost": 15000
+    },
+    {
+      "name": "TOOTH ATTHACHMENT FOR RPD",
+      "defaultCost": 500
+    },
+    {
+      "name": "TOOTH MIN",
+      "defaultCost": 160
+    },
+    {
+      "name": "TOOTH MODEL",
+      "defaultCost": 1000
+    },
+    {
+      "name": "TOOTH POLISHING",
+      "defaultCost": 1000
+    },
+    {
+      "name": "TOOTH REPLACEMENT BY COMPOSITE",
+      "defaultCost": 2000
+    },
+    {
+      "name": "TOOTH REPLACEMENT BY DENTAL IMPLANT",
+      "defaultCost": 12000
+    },
+    {
+      "name": "TOOTH REPLACEMENT BY SPLINT",
+      "defaultCost": 4500
+    },
+    {
+      "name": "TOOTH REPLACEMENT FOR OLD DENTURE",
+      "defaultCost": 0
+    },
+    {
+      "name": "TOOTH REPLACEMENT WITH FIBRE SPLINT",
+      "defaultCost": 4500
+    },
+    {
+      "name": "TOOTH REPLACEMENT WITH FLEXI DENTURE",
+      "defaultCost": 10000
+    },
+    {
+      "name": "Tooth replantation",
+      "defaultCost": 5000
+    },
+    {
+      "name": "toothbrush",
+      "defaultCost": 100
+    },
+    {
+      "name": "TOOTHMIN",
+      "defaultCost": 150
+    },
+    {
+      "name": "TOOTHPASTE SENSODYNE REPAIR & PROTECT",
+      "defaultCost": 150
+    },
+    {
+      "name": "TREATMENT DONE UNDER GENERAL ANAESTHESIA",
+      "defaultCost": 25000
+    },
+    {
+      "name": "TURBOCART ONITMENT",
+      "defaultCost": 80
+    },
+    {
+      "name": "twin block appliance",
+      "defaultCost": 5000
+    },
+    {
+      "name": "upper and lower removable retainer",
+      "defaultCost": 3000
+    },
+    {
+      "name": "UPPER FIXED FULL ARCH TEETH REPLACEMENT WITH HYBRID DENTURE- METAL BAR",
+      "defaultCost": 160000
+    },
+    {
+      "name": "UPPER FULL ARCH REHABILATION BY IMPLANT PROSTHESIS",
+      "defaultCost": 150000
+    },
+    {
+      "name": "UPPER FULL ARCH REHABILITATION",
+      "defaultCost": 120000
+    },
+    {
+      "name": "UPPER FULL ARCH REHABILITATION WITH IMPLANT",
+      "defaultCost": 0
+    },
+    {
+      "name": "UPPER HAWLEYS",
+      "defaultCost": 2500
+    },
+    {
+      "name": "VANTEJ",
+      "defaultCost": 100
+    },
+    {
+      "name": "VANTEJ PASTE",
+      "defaultCost": 100
+    },
+    {
+      "name": "WATER FLOSS (ORAL B)",
+      "defaultCost": 0
+    },
+    {
+      "name": "WIRE CHANGED ( 016 )",
+      "defaultCost": 1800
+    },
+    {
+      "name": "wisdom tooth extraction",
+      "defaultCost": 3000
+    },
+    {
+      "name": "ZINC OXIDE EUGENOL FILLING",
+      "defaultCost": 500
+    },
+    {
+      "name": "ZIRCONIUM CROWN ( CAP )",
+      "defaultCost": 0
+    },
+    {
+      "name": "ZIRCONIUM CROWN ( PREMIUM )",
+      "defaultCost": 10000
+    },
+    {
+      "name": "ZIRCONIUM CROWN REPAIR",
+      "defaultCost": 2000
+    },
+    {
+      "name": "ZIRCONIUM CROWN WITH INLAY",
+      "defaultCost": 7000
+    },
+    {
+      "name": "ZIRCONIUM INLAY",
+      "defaultCost": 7000
+    }
+  ],
+  "drugs": [
+    {
+      "name": "TABLET ZERODOL-SP",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE ZERODOL-SP",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP ZERODOL-SP",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET SPORIDEX 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE SPORIDEX 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP SPORIDEX 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET Fol-5 5 mg",
+      "strength": "5",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE Fol-5 5 mg",
+      "strength": "5",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP Fol-5 5 mg",
+      "strength": "5",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET Novaclox 250 mg",
+      "strength": "250",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE Novaclox 250 mg",
+      "strength": "250",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP Novaclox 250 mg",
+      "strength": "250",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET METROGYL 400 mg",
+      "strength": "400",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE METROGYL 400 mg",
+      "strength": "400",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP METROGYL 400 mg",
+      "strength": "400",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET RABEKIND-DSR 375 mg",
+      "strength": "375",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE RABEKIND-DSR 375 mg",
+      "strength": "375",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP RABEKIND-DSR 375 mg",
+      "strength": "375",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET AMOXICILLIN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE AMOXICILLIN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP AMOXICILLIN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET AUGMENTIN 625 mg",
+      "strength": "625",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE AUGMENTIN 625 mg",
+      "strength": "625",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP AUGMENTIN 625 mg",
+      "strength": "625",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET AZITHROMYCIN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE AZITHROMYCIN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP AZITHROMYCIN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET CEFIXIME 200 mg",
+      "strength": "200",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE CEFIXIME 200 mg",
+      "strength": "200",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP CEFIXIME 200 mg",
+      "strength": "200",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET CEPHALEXIN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE CEPHALEXIN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP CEPHALEXIN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET CIPROFLOXACIN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE CIPROFLOXACIN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP CIPROFLOXACIN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET CLINDAMYCIN 300 mg",
+      "strength": "300",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE CLINDAMYCIN 300 mg",
+      "strength": "300",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP CLINDAMYCIN 300 mg",
+      "strength": "300",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET DOXYCYCLINE 100 mg",
+      "strength": "100",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE DOXYCYCLINE 100 mg",
+      "strength": "100",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP DOXYCYCLINE 100 mg",
+      "strength": "100",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET ERYTHROMYCIN 250 mg",
+      "strength": "250",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE ERYTHROMYCIN 250 mg",
+      "strength": "250",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP ERYTHROMYCIN 250 mg",
+      "strength": "250",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET LEVOFLOXACIN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE LEVOFLOXACIN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP LEVOFLOXACIN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET OFLOXACIN 200 mg",
+      "strength": "200",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE OFLOXACIN 200 mg",
+      "strength": "200",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP OFLOXACIN 200 mg",
+      "strength": "200",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET TINIDAZOLE 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE TINIDAZOLE 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP TINIDAZOLE 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET ORNIDAZOLE 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE ORNIDAZOLE 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP ORNIDAZOLE 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET PARACETAMOL 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE PARACETAMOL 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP PARACETAMOL 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET DOLO 650 mg",
+      "strength": "650",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE DOLO 650 mg",
+      "strength": "650",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP DOLO 650 mg",
+      "strength": "650",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET IBUPROFEN 400 mg",
+      "strength": "400",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE IBUPROFEN 400 mg",
+      "strength": "400",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP IBUPROFEN 400 mg",
+      "strength": "400",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET ACELOFENAC 100 mg",
+      "strength": "100",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE ACELOFENAC 100 mg",
+      "strength": "100",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP ACELOFENAC 100 mg",
+      "strength": "100",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET DICLOFENAC 50 mg",
+      "strength": "50",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE DICLOFENAC 50 mg",
+      "strength": "50",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP DICLOFENAC 50 mg",
+      "strength": "50",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET KETOROL-DT 10 mg",
+      "strength": "10",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE KETOROL-DT 10 mg",
+      "strength": "10",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP KETOROL-DT 10 mg",
+      "strength": "10",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET NIMESULIDE 100 mg",
+      "strength": "100",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE NIMESULIDE 100 mg",
+      "strength": "100",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP NIMESULIDE 100 mg",
+      "strength": "100",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET ETORICOXIB 90 mg",
+      "strength": "90",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE ETORICOXIB 90 mg",
+      "strength": "90",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP ETORICOXIB 90 mg",
+      "strength": "90",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET PIROXICAM 20 mg",
+      "strength": "20",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE PIROXICAM 20 mg",
+      "strength": "20",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP PIROXICAM 20 mg",
+      "strength": "20",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET PREDNISOLONE 5 mg",
+      "strength": "5",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE PREDNISOLONE 5 mg",
+      "strength": "5",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP PREDNISOLONE 5 mg",
+      "strength": "5",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET DEXAMETHASONE 4 mg",
+      "strength": "4",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE DEXAMETHASONE 4 mg",
+      "strength": "4",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP DEXAMETHASONE 4 mg",
+      "strength": "4",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET BETNESOL 0.5 mg",
+      "strength": "0.5",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE BETNESOL 0.5 mg",
+      "strength": "0.5",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP BETNESOL 0.5 mg",
+      "strength": "0.5",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET CETIRIZINE 10 mg",
+      "strength": "10",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE CETIRIZINE 10 mg",
+      "strength": "10",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP CETIRIZINE 10 mg",
+      "strength": "10",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET LEVOCETIRIZINE 5 mg",
+      "strength": "5",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE LEVOCETIRIZINE 5 mg",
+      "strength": "5",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP LEVOCETIRIZINE 5 mg",
+      "strength": "5",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET LORATADINE 10 mg",
+      "strength": "10",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE LORATADINE 10 mg",
+      "strength": "10",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP LORATADINE 10 mg",
+      "strength": "10",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET RANTAC 150 mg",
+      "strength": "150",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE RANTAC 150 mg",
+      "strength": "150",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP RANTAC 150 mg",
+      "strength": "150",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET PANTOPRAZOLE 40 mg",
+      "strength": "40",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE PANTOPRAZOLE 40 mg",
+      "strength": "40",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP PANTOPRAZOLE 40 mg",
+      "strength": "40",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET OMEPRAZOLE 20 mg",
+      "strength": "20",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE OMEPRAZOLE 20 mg",
+      "strength": "20",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP OMEPRAZOLE 20 mg",
+      "strength": "20",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET RABEPRAZOLE 20 mg",
+      "strength": "20",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE RABEPRAZOLE 20 mg",
+      "strength": "20",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP RABEPRAZOLE 20 mg",
+      "strength": "20",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET ESOMEPRAZOLE 40 mg",
+      "strength": "40",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE ESOMEPRAZOLE 40 mg",
+      "strength": "40",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP ESOMEPRAZOLE 40 mg",
+      "strength": "40",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET ONDANSETRON 4 mg",
+      "strength": "4",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE ONDANSETRON 4 mg",
+      "strength": "4",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP ONDANSETRON 4 mg",
+      "strength": "4",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET DOMPERIDONE 10 mg",
+      "strength": "10",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE DOMPERIDONE 10 mg",
+      "strength": "10",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP DOMPERIDONE 10 mg",
+      "strength": "10",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET VITAMIN C 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE VITAMIN C 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP VITAMIN C 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET CALCIUM 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE CALCIUM 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP CALCIUM 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET B-COMPLEX",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE B-COMPLEX",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP B-COMPLEX",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET ZINC 50 mg",
+      "strength": "50",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE ZINC 50 mg",
+      "strength": "50",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP ZINC 50 mg",
+      "strength": "50",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET FOLIC ACID 5 mg",
+      "strength": "5",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE FOLIC ACID 5 mg",
+      "strength": "5",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP FOLIC ACID 5 mg",
+      "strength": "5",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET CHLORHEXIDINE 0.2%",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE CHLORHEXIDINE 0.2%",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP CHLORHEXIDINE 0.2%",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET BETADINE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE BETADINE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP BETADINE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET XYLOCAINE 2%",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE XYLOCAINE 2%",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP XYLOCAINE 2%",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET MUCOPAIN",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE MUCOPAIN",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP MUCOPAIN",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET DENTOGEL",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE DENTOGEL",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP DENTOGEL",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET ORASEP",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE ORASEP",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP ORASEP",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET SENSODYNE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE SENSODYNE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP SENSODYNE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET HEXIDINE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE HEXIDINE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP HEXIDINE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET LIGNOCAINE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE LIGNOCAINE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP LIGNOCAINE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET TRIAMCINOLONE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE TRIAMCINOLONE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP TRIAMCINOLONE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET ACYCLOVIR 400 mg",
+      "strength": "400",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE ACYCLOVIR 400 mg",
+      "strength": "400",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP ACYCLOVIR 400 mg",
+      "strength": "400",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET FLUCONAZOLE 150 mg",
+      "strength": "150",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE FLUCONAZOLE 150 mg",
+      "strength": "150",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP FLUCONAZOLE 150 mg",
+      "strength": "150",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET NYSTATIN",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE NYSTATIN",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP NYSTATIN",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET CLOTRIMAZOLE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE CLOTRIMAZOLE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP CLOTRIMAZOLE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET MICONAZOLE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE MICONAZOLE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP MICONAZOLE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET TRANEXAMIC ACID 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE TRANEXAMIC ACID 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP TRANEXAMIC ACID 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET VITAMIN K",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE VITAMIN K",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP VITAMIN K",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET FERROUS SULPHATE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE FERROUS SULPHATE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP FERROUS SULPHATE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET MULTIVITAMIN",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE MULTIVITAMIN",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP MULTIVITAMIN",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET LACTOBACILLUS",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE LACTOBACILLUS",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP LACTOBACILLUS",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET ORS",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE ORS",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP ORS",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET AMBROXOL",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE AMBROXOL",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP AMBROXOL",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET GUAIFENESIN",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE GUAIFENESIN",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP GUAIFENESIN",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET SALBUTAMOL",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE SALBUTAMOL",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP SALBUTAMOL",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET MONTELUKAST",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE MONTELUKAST",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP MONTELUKAST",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET TELMISARTAN 40 mg",
+      "strength": "40",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE TELMISARTAN 40 mg",
+      "strength": "40",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP TELMISARTAN 40 mg",
+      "strength": "40",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET AMLODIPINE 5 mg",
+      "strength": "5",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE AMLODIPINE 5 mg",
+      "strength": "5",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP AMLODIPINE 5 mg",
+      "strength": "5",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET METFORMIN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE METFORMIN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP METFORMIN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET ATORVASTATIN 10 mg",
+      "strength": "10",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE ATORVASTATIN 10 mg",
+      "strength": "10",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP ATORVASTATIN 10 mg",
+      "strength": "10",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET ASPIRIN 75 mg",
+      "strength": "75",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE ASPIRIN 75 mg",
+      "strength": "75",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP ASPIRIN 75 mg",
+      "strength": "75",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET CLOPIDOGREL 75 mg",
+      "strength": "75",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE CLOPIDOGREL 75 mg",
+      "strength": "75",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP CLOPIDOGREL 75 mg",
+      "strength": "75",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET AMOXCLAV 375 mg",
+      "strength": "375",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE AMOXCLAV 375 mg",
+      "strength": "375",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP AMOXCLAV 375 mg",
+      "strength": "375",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET MOX 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE MOX 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP MOX 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET MOXIKIND-CV 625 mg",
+      "strength": "625",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE MOXIKIND-CV 625 mg",
+      "strength": "625",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP MOXIKIND-CV 625 mg",
+      "strength": "625",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET CIFRAN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE CIFRAN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP CIFRAN 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET TAXIM-O 200 mg",
+      "strength": "200",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE TAXIM-O 200 mg",
+      "strength": "200",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP TAXIM-O 200 mg",
+      "strength": "200",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET ZIFI 200 mg",
+      "strength": "200",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE ZIFI 200 mg",
+      "strength": "200",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP ZIFI 200 mg",
+      "strength": "200",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET Azee 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE Azee 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP Azee 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET AZAX 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE AZAX 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP AZAX 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET DOX 100 mg",
+      "strength": "100",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE DOX 100 mg",
+      "strength": "100",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP DOX 100 mg",
+      "strength": "100",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET DALACIN-C 300 mg",
+      "strength": "300",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE DALACIN-C 300 mg",
+      "strength": "300",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP DALACIN-C 300 mg",
+      "strength": "300",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET VOVERAN 50 mg",
+      "strength": "50",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE VOVERAN 50 mg",
+      "strength": "50",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP VOVERAN 50 mg",
+      "strength": "50",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET HIFENAC-P",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE HIFENAC-P",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP HIFENAC-P",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET ZERODOL-P",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE ZERODOL-P",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP ZERODOL-P",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET MYOSPAS",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE MYOSPAS",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP MYOSPAS",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET THIOCOLCHICOSIDE 4 mg",
+      "strength": "4",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE THIOCOLCHICOSIDE 4 mg",
+      "strength": "4",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP THIOCOLCHICOSIDE 4 mg",
+      "strength": "4",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET PREGABALIN 75 mg",
+      "strength": "75",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE PREGABALIN 75 mg",
+      "strength": "75",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP PREGABALIN 75 mg",
+      "strength": "75",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET GABAPENTIN 300 mg",
+      "strength": "300",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE GABAPENTIN 300 mg",
+      "strength": "300",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP GABAPENTIN 300 mg",
+      "strength": "300",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET BECOSULES",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE BECOSULES",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP BECOSULES",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET LIMCEE 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE LIMCEE 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP LIMCEE 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET SHELCAL 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "CAPSULE SHELCAL 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "SYRUP SHELCAL 500 mg",
+      "strength": "500",
+      "unit": "mg"
+    },
+    {
+      "name": "TABLET PAN-D",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE PAN-D",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP PAN-D",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET RABEKIND-D",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE RABEKIND-D",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP RABEKIND-D",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET PANTOCID-DSR",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE PANTOCID-DSR",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP PANTOCID-DSR",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET METROGYL-DG",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE METROGYL-DG",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP METROGYL-DG",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET ULGEL",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE ULGEL",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP ULGEL",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET SMYLE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE SMYLE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP SMYLE",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET KENACORT",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE KENACORT",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP KENACORT",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET ORAWAYS",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE ORAWAYS",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP ORAWAYS",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "TABLET CANDID",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "CAPSULE CANDID",
+      "strength": null,
+      "unit": null
+    },
+    {
+      "name": "SYRUP CANDID",
+      "strength": null,
+      "unit": null
+    }
+  ],
+  "labs": [
+    {
+      "name": "Hitech Dental Lab",
+      "contactPerson": "Ravi",
+      "phone": "9876543210"
+    },
+    {
+      "name": "Chennai Ceramic Lab",
+      "contactPerson": "Kumar",
+      "phone": "9876543211"
+    },
+    {
+      "name": "Smile Craft Dental Lab",
+      "contactPerson": "Priya",
+      "phone": "9876543212"
+    }
+  ]
+}

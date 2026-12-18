@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api, { errorMessage } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
@@ -8,22 +9,37 @@ import { useClinic } from './ClinicContext'
 import { Badge, Empty, Field, Retry, dateIST, todayIST } from './kit'
 
 const types = { MISSED_CLOCK_IN: 'Missed clock in', MISSED_CLOCK_OUT: 'Missed clock out', WRONG_TIME: 'Wrong time', OTHER: 'Other' }
-export default function AttendanceCorrections() {
+export default function AttendanceCorrections({ initialTab }) {
   const { role, isClinicAdmin, user } = useAuth()
-  const { clinicId, clinicName } = useClinic()
+  const { clinicId, clinicName, clinics } = useClinic()
   const canRequest = HR_ROLES.includes(role)
-  const [tab, setTab] = useState(canRequest ? 'mine' : 'review')
-  const [request, setRequest] = useState(false), [review, setReview] = useState(null)
-  const state = useApi('/api/clinic/attendance-corrections', { clinicId, mine: tab === 'mine' ? 'true' : 'false' })
-  const submitReview = async (action, notes) => {
-    try { await api.put('/api/clinic/attendance-corrections/' + review.correction_id, { action, notes }); toast.success('Review saved'); setReview(null); state.reload() }
-    catch (error) { toast.error(errorMessage(error)) }
+  const [params] = useSearchParams()
+  const requestedClinic = params.get('clinic')
+  const reviewClinic = clinics.some((c) => c.clinicId === requestedClinic) ? requestedClinic : clinicId
+  const [tab, setTab] = useState(canRequest && params.get('mine') === '1' ? 'mine' : isClinicAdmin && params.get('review') === '1' ? 'review' : initialTab || (canRequest ? 'mine' : 'review'))
+  const [request, setRequest] = useState(false)
+  const [notes, setNotes] = useState({}), [busy, setBusy] = useState('')
+  const [reviewStatus, setReviewStatus] = useState('PENDING')
+  const state = useApi('/api/clinic/attendance-corrections', { clinicId: tab === 'review' ? reviewClinic : clinicId, mine: tab === 'mine' ? 'true' : 'false',
+    status: tab === 'review' ? reviewStatus || undefined : undefined })
+  const submitReview = async (id, action) => {
+    setBusy(id)
+    try {
+      await api.put('/api/clinic/attendance-corrections/' + id, { action, notes: notes[id] || '' })
+      toast.success('Review saved'); setNotes((old) => { const next = { ...old }; delete next[id]; return next }); state.reload()
+    } catch (error) { toast.error(errorMessage(error)) }
+    finally { setBusy('') }
   }
   return <section className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">Attendance corrections</h2>
       {canRequest && <button className="btn-primary btn-sm" onClick={() => setRequest(true)}>Request correction</button>}</div>
     {canRequest && isClinicAdmin && <div className="flex gap-2">{[['mine', 'My requests'], ['review', 'Review requests']].map(([key, label]) =>
       <button key={key} className={tab === key ? 'btn-primary btn-sm' : 'btn-outline btn-sm'} onClick={() => setTab(key)}>{label}</button>)}</div>}
+    {tab === 'review' && isClinicAdmin && <label className="block text-sm">Review status
+      <select className="input" value={reviewStatus} onChange={(e) => setReviewStatus(e.target.value)}>
+        <option value="PENDING">Pending</option><option value="APPROVED">Approved</option>
+        <option value="REJECTED">Rejected</option><option value="">All</option>
+      </select></label>}
     {state.error ? <Retry message={state.error} onRetry={state.reload} /> : state.loading ? <Spinner label="Loading corrections..." /> :
       !state.data?.corrections.length ? <Empty text="No correction requests." /> :
       state.data.corrections.map((r) => <article key={r.correction_id} className="card space-y-2 p-4">
@@ -33,10 +49,17 @@ export default function AttendanceCorrections() {
         <p className="text-sm">Requested {r.requested_clock_in ? new Date(r.requested_clock_in).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' }) : '—'} / {r.requested_clock_out ? new Date(r.requested_clock_out).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' }) : '—'}</p>
         <p>{r.reason}</p>{r.review_notes && <p className="text-sm">{r.review_notes}</p>}
         {tab === 'review' && isClinicAdmin && r.status === 'PENDING' && r.requested_by !== user.id &&
-          <button className="btn-outline btn-sm" onClick={() => setReview(r)}>Review</button>}
+          (role === 'SUPER_ADMIN' || !['CLINIC_ADMIN', 'SUPER_ADMIN'].includes(r.requester_role)) &&
+          <div className="space-y-2 border-t pt-3">
+            <Field label="Review notes (optional)"><input className="input" maxLength={500} value={notes[r.correction_id] || ''}
+              onChange={(e) => setNotes((old) => ({ ...old, [r.correction_id]: e.target.value }))} /></Field>
+            <div className="flex gap-2">
+              <button className="btn-primary btn-sm" disabled={Boolean(busy)} onClick={() => submitReview(r.correction_id, 'APPROVED')}>Approve</button>
+              <button className="btn-outline btn-sm" disabled={Boolean(busy)} onClick={() => submitReview(r.correction_id, 'REJECTED')}>Reject</button>
+            </div>
+          </div>}
       </article>)}
     {request && <Request clinicId={clinicId} onClose={() => setRequest(false)} onSaved={() => { setRequest(false); setTab('mine'); state.reload() }} />}
-    {review && <Review onClose={() => setReview(null)} onSubmit={submitReview} />}
   </section>
 }
 function Request({ clinicId, onClose, onSaved }) {
@@ -58,10 +81,4 @@ function Request({ clinicId, onClose, onSaved }) {
     <Field label="Reason"><textarea className="input" required maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
     <button className="btn-primary" disabled={busy}>Submit request</button>
   </form></Modal>
-}
-function Review({ onClose, onSubmit }) {
-  const [notes, setNotes] = useState('')
-  return <Modal title="Review correction" onClose={onClose}><Field label="Review notes"><textarea className="input" value={notes} maxLength={500} onChange={(e) => setNotes(e.target.value)} /></Field>
-    <div className="mt-4 flex gap-2"><button className="btn-primary" onClick={() => onSubmit('APPROVED', notes)}>Approve</button>
-      <button className="btn-outline" onClick={() => onSubmit('REJECTED', notes)}>Reject</button></div></Modal>
 }

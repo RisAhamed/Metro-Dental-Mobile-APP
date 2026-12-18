@@ -1,18 +1,23 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { Plus } from 'lucide-react'
 import api, { errorMessage } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { useClinic } from './ClinicContext'
 import PatientCatalogChips from './PatientCatalogChips'
+import ChipInput from './ChipInput'
+import { BaselineVitalsFields, FamilyReferralFields } from './PatientProfileFields'
 import { Field, PageHeader, Retry } from './kit'
 
 const BLOOD = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-']
 
-export default function PatientNew() {
-  const { clinicId, clinicName } = useClinic()
+export default function PatientNew({ initialClinicId, onCreated, onCancel } = {}) {
+  const { clinicId: currentClinic, clinicName, clinics } = useClinic()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const requestedClinic = params.get('clinic')
+  const clinicId = clinics.some((c) => c.clinicId === initialClinicId) ? initialClinicId : clinics.some((c) => c.clinicId === requestedClinic) ? requestedClinic : currentClinic
   const referrals = useApi('/api/clinic/lists/referral-sources')
   const conditions = useApi('/api/clinic/lists/medical-conditions')
   const groups = useApi('/api/clinic/lists/patient-groups', { clinicId })
@@ -22,8 +27,9 @@ export default function PatientNew() {
   const [f, setF] = useState({
     practoPatientId: '', name: '', gender: '', dateOfBirth: '', age: '', bloodGroup: '', anniversary: '',
     referredById: '', primaryPhone: '', secondaryPhone: '', email: '', languagePreference: 'English',
-    street: '', locality: '', city: '', pincode: '', allergies: '', pastDiseases: [], medicalHistory: [],
+    street: '', locality: '', city: '', pincode: '', allergies: [], pastDiseases: [], medicalHistory: [],
     otherHistory: '', groups: [],
+    baselineVitals: {}, referredRelation: '', referredPatientId: '', previousMedicineIntake: '', generalNotes: '',
   })
   const [busy, setBusy] = useState(false)
   const set = (key) => (event) => setF((state) => ({ ...state, [key]: event.target.value }))
@@ -65,7 +71,14 @@ export default function PatientNew() {
         address: { street: f.street, locality: f.locality, city: f.city, pincode: f.pincode },
       })
       toast.success(`Patient ${data.patientId} added`)
-      navigate(`/clinic/patients/${data.patientId}`, { replace: true })
+      if (onCreated) {
+        onCreated({ patient_id: data.patientId, name: f.name })
+        return
+      }
+      if (params.get('returnTo') === 'appointment') {
+        const next = new URLSearchParams({ patient: data.patientId, date: params.get('date') || '', time: params.get('time') || '', clinic: clinicId, doctor: params.get('doctor') || '', walkIn: params.get('walkIn') === '1' ? '1' : '0' })
+        navigate('/clinic/appointments/new?' + next.toString(), { replace: true })
+      } else navigate(`/clinic/patients/${data.patientId}`, { replace: true })
     } catch (error) {
       toast.error(errorMessage(error))
     } finally {
@@ -75,7 +88,7 @@ export default function PatientNew() {
 
   return (
     <>
-      <PageHeader title="New patient" back="/clinic/patients" />
+      {onCancel ? <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-semibold">New patient</h2><button type="button" className="btn-outline btn-sm" onClick={onCancel}>Close</button></div> : <PageHeader title="New patient" back="/clinic/patients" />}
       <form onSubmit={submit} className="space-y-4">
         <section className="card space-y-4 p-4">
           <div>
@@ -115,11 +128,13 @@ export default function PatientNew() {
           <h2 className="font-semibold">Referral</h2>
           {referrals.error && !referrals.data && <Retry message={referrals.error} onRetry={referrals.reload} />}
           <Field label="Referred by">
-            <select className="input" value={f.referredById} onChange={set('referredById')}>
+            <select className="input" value={f.referredById} onChange={(e) => setF((s) => ({ ...s, referredById: e.target.value, referredRelation: '', referredPatientId: '' }))}>
               <option value="">Select</option>
               {referralSources.map((source) => <option key={source.id} value={source.id}>{source.name}</option>)}
             </select>
           </Field>
+          {selectedReferral?.name?.toLowerCase() === 'family' && <FamilyReferralFields referringId={f.referredPatientId} relation={f.referredRelation}
+            onChange={(patch) => setF((s) => ({ ...s, ...patch }))} />}
           <div className="flex gap-2">
             <input className="input" value={referralDraft} onChange={(event) => setReferralDraft(event.target.value)} onKeyDown={(event) => {
               if (event.key === 'Enter') {
@@ -153,19 +168,16 @@ export default function PatientNew() {
 
         <section className="card space-y-4 p-4">
           <h2 className="font-semibold">Medical history</h2>
-          <Field label="Allergies" hint="Separate multiple allergies with commas">
-            <textarea className="input" rows={2} value={f.allergies} onChange={set('allergies')} maxLength={1000} placeholder="e.g. Penicillin, Latex" />
-          </Field>
+          <ChipInput label="Allergies" value={f.allergies} onChange={setList('allergies')} placeholder="e.g. Penicillin" />
           {conditions.error && !conditions.data && <Retry message={conditions.error} onRetry={conditions.reload} />}
           <PatientCatalogChips label="Medical history" listKey="medical-conditions" clinicId={clinicId} items={conditions.data?.items} selected={f.medicalHistory} onChange={setList('medicalHistory')} />
-          <Field label="Past diseases" hint="Separate multiple conditions with commas">
-            <textarea className="input" rows={2} value={f.pastDiseases.join(', ')} onChange={(event) => {
-              const value = event.target.value
-              setF((state) => ({ ...state, pastDiseases: value.split(',').map((item) => item.trim()).filter(Boolean) }))
-            }} maxLength={1000} />
-          </Field>
+          <ChipInput label="Past diseases" value={f.pastDiseases} onChange={setList('pastDiseases')} placeholder="e.g. Diabetes" />
           <Field label="Other history"><textarea className="input" rows={3} value={f.otherHistory} onChange={set('otherHistory')} maxLength={1000} placeholder="Any other medical history details..." /></Field>
+          <Field label="Medicines taken now"><textarea className="input" rows={2} value={f.previousMedicineIntake} onChange={set('previousMedicineIntake')} maxLength={1000} /></Field>
+          <Field label="General notes"><textarea className="input" rows={2} value={f.generalNotes} onChange={set('generalNotes')} maxLength={2000} /></Field>
         </section>
+
+        <BaselineVitalsFields value={f.baselineVitals} onChange={setList('baselineVitals')} />
 
         <section className="card space-y-4 p-4">
           <h2 className="font-semibold">Patient groups</h2>

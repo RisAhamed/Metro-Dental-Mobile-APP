@@ -6,7 +6,9 @@ import { useApi } from '../../lib/useApi'
 import { useAuth } from '../../context/AuthContext'
 import { Modal, Spinner } from '../../components/ui'
 import { useClinic } from './ClinicContext'
-import { Badge, Empty, PageHeader, Retry, dateIST } from './kit'
+import { Badge, Empty, PageHeader, Retry, dateIST, todayIST } from './kit'
+import { purchaseActionLines } from '../../../shared/purchase-actions.js'
+import { PURCHASE_PAYMENT_MODES } from '../../../shared/purchase-payment-modes.js'
 
 const money = (n) => '₹' + Number(n || 0).toLocaleString('en-IN')
 export default function PurchaseOrders() {
@@ -61,29 +63,38 @@ function OrderActions({ order, canManage, onClose, onChanged }) {
   const [action, setAction] = useState('receive'), [itemId, setItem] = useState('')
   const [quantity, setQuantity] = useState(1), [reason, setReason] = useState('')
   const [amount, setAmount] = useState(''), [mode, setMode] = useState('CASH'), [busy, setBusy] = useState(false)
+  const [paymentDate, setPaymentDate] = useState(todayIST()), [reference, setReference] = useState(''), [notes, setNotes] = useState('')
   if (!order) return null
+  const actions = ['receive', 'return', 'pay'].filter((value) => value === 'pay'
+    ? Number(order.balance_due) > 0 : purchaseActionLines(order, value).length > 0)
+  const activeAction = actions.includes(action) ? action : actions[0]
+  const eligible = purchaseActionLines(order, activeAction)
+  const selectedLine = eligible.find((line) => line.itemId === itemId)
   const save = async (e) => {
     e.preventDefault(); setBusy(true)
     try {
-      const { data } = await api.post('/api/clinic/operations/purchase-orders/' + order.order_id + '/action', { action, itemId, quantity, reason, amount, mode })
+      const { data } = await api.post('/api/clinic/operations/purchase-orders/' + order.order_id + '/action', { action: activeAction, itemId, quantity, reason, amount, mode, paymentDate, reference, notes })
       toast.success(data.credit > 0 ? 'Recorded. Vendor credit ' + money(data.credit) : 'Order updated'); onChanged()
     } catch (error) { toast.error(errorMessage(error)); setBusy(false) }
   }
   return <Modal title={order.po_number} onClose={onClose}><div className="space-y-3">
     <p>{order.vendor_name} · {order.clinic_id} · {order.status}</p>
-    {(order.line_items || []).map((l) => <div key={l.itemId} className="rounded border p-2 text-sm"><strong>{l.itemName}</strong><p>Ordered {l.quantityOrdered} · Delivered {l.quantityDelivered}</p></div>)}
+    {(order.line_items || []).map((l) => <div key={l.itemId} className="rounded border p-2 text-sm"><strong>{l.itemName}</strong><p>Ordered {l.quantityOrdered} · Delivered {l.quantityDelivered} · Returned {(order.returns || []).filter((r) => r.itemId === l.itemId).reduce((s, r) => s + Number(r.quantity), 0)}</p></div>)}
     {canManage && <><p>Net {money(order.net_amount)} · Paid {money(order.amount_paid)} · Due {money(order.balance_due)}</p>
       {Number(order.amount_paid) > Number(order.net_amount) && <p>Vendor credit {money(Number(order.amount_paid) - Number(order.net_amount))}</p>}
       {(order.returns || []).map((r) => <p key={r.returnId} className="text-sm">Return · {r.itemName} × {r.quantity} · {money(r.amount)} · {r.reason}</p>)}
-      {(order.payment_history || []).map((p) => <p key={p.paymentId} className="text-sm">Payment · {money(p.amount)} · {p.method}</p>)}
-      <form className="space-y-2 border-t pt-3" onSubmit={save}>
-        <select className="input" value={action} onChange={(e) => setAction(e.target.value)}><option value="receive">Receive stock</option><option value="return">Return stock</option><option value="pay">Record payment</option></select>
-        {action === 'pay' ? <><input className="input" type="number" min=".01" step=".01" required placeholder="Amount" value={amount} onChange={(e) => setAmount(e.target.value)} />
-          <select className="input" value={mode} onChange={(e) => setMode(e.target.value)}>{['CASH','GPAY','PHONEPE','PAYTM','DEBIT_CARD','CREDIT_CARD','BANK_TRANSFER','CHEQUE','OTHER'].map((m) => <option key={m}>{m}</option>)}</select></> :
-          <><select className="input" required value={itemId} onChange={(e) => setItem(e.target.value)}><option value="">Select item</option>{(order.line_items || []).map((l) => <option key={l.itemId} value={l.itemId}>{l.itemName}</option>)}</select>
-            <input className="input" required type="number" min="1" step="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
-            {action === 'return' && <input className="input" required placeholder="Return reason" value={reason} onChange={(e) => setReason(e.target.value)} />}</>}
-        <button className="btn-primary" disabled={busy}>Confirm {action}</button>
-      </form></>}
+      {(order.payment_history || []).map((p) => <p key={p.paymentId} className="text-sm">Payment · {dateIST(p.date)} · {money(p.amount)} · {p.method}{p.reference ? ' · ' + p.reference : ''}{p.recordedByName ? ' · ' + p.recordedByName : ''}{p.notes ? ' · ' + p.notes : ''}</p>)}
+      {order.status !== 'CANCELLED' && actions.length > 0 && <form className="space-y-2 border-t pt-3" onSubmit={save}>
+        <select aria-label="Order action" className="input" value={activeAction} onChange={(e) => { setAction(e.target.value); setItem(''); setQuantity(1) }}>{actions.map((a) => <option key={a} value={a}>{{ receive: 'Receive stock', return: 'Return stock', pay: 'Record payment' }[a]}</option>)}</select>
+        {activeAction === 'pay' ? <><input className="input" type="number" min=".01" max={Number(order.balance_due)} step=".01" required placeholder="Amount" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <label className="block text-sm">Payment mode<select className="input" value={mode} onChange={(e) => setMode(e.target.value)}>{PURCHASE_PAYMENT_MODES.map((m) => <option key={m}>{m}</option>)}</select></label>
+          <label className="block text-sm">Payment date<input className="input" type="date" required value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} /></label>
+          <label className="block text-sm">Reference<input className="input" maxLength={200} value={reference} onChange={(e) => setReference(e.target.value)} /></label>
+          <label className="block text-sm">Notes<input className="input" maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} /></label></> :
+          <><select aria-label="Order item" className="input" required value={itemId} onChange={(e) => { setItem(e.target.value); setQuantity(1) }}><option value="">Select item</option>{eligible.map((l) => <option key={l.itemId} value={l.itemId}>{l.itemName} · {l.available} available</option>)}</select>
+            <input aria-label="Quantity" className="input" required type="number" min="1" max={selectedLine?.available || 1} step="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+            {activeAction === 'return' && <input className="input" required placeholder="Return reason" value={reason} onChange={(e) => setReason(e.target.value)} />}</>}
+        <button className="btn-primary" disabled={busy}>Confirm {activeAction}</button>
+      </form>}</>}
   </div></Modal>
 }

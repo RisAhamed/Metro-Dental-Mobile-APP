@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { db, tx } from './db.js'
-import { assertClinic, nextId } from './clinic.js'
+import { assertClinic, nextId, logActivity } from './clinic.js'
 import { CLINICS } from './roles.js'
 import { ApiError, clean } from './util.js'
+import { purchaseOrderPaymentDetails } from './purchase-payment-date.js'
+import { PURCHASE_PAYMENT_MODES } from '../shared/purchase-payment-modes.js'
 
 const round = (n) => Math.round(n * 100) / 100
 export function summarizeOrder(total, returnTotal, paid, lines) {
@@ -31,7 +33,7 @@ export async function listOrders(user, query) {
 export async function createOrder(user, body) {
   admin(user); assertClinic(user, body.clinicId)
   if (!body.vendorId || !Array.isArray(body.lines) || !body.lines.length || body.lines.length > 100) throw new ApiError(400, 'Select vendor and items')
-  return tx(async (c) => {
+  const result = await tx(async (c) => {
     const { rows: [vendor] } = await c.query('SELECT name FROM vendors WHERE vendor_id=$1 AND is_active', [body.vendorId])
     if (!vendor) throw new ApiError(400, 'Vendor not found')
     const lines = [], seen = new Set()
@@ -52,6 +54,9 @@ export async function createOrder(user, body) {
     [id, body.vendorId, vendor.name, body.clinicId, JSON.stringify(lines), total, user.id, clean(body.notes)])
     return { orderId: id }
   })
+  await logActivity({ clinicId: body.clinicId, type: 'PURCHASE_ORDER_PLACED', message: 'Purchase order created', user,
+    entityType: 'purchase_order', entityId: result.orderId })
+  return result
 }
 export async function orderAction(user, orderId, body) {
   admin(user)
@@ -66,9 +71,11 @@ export async function orderAction(user, orderId, body) {
     if (body.action === 'pay') {
       const amount = Number(body.amount), net = Number(order.net_amount)
       if (!Number.isFinite(amount) || amount <= 0 || round(amount) !== amount || amount > round(net - paid) ||
-        !['CASH','GPAY','PHONEPE','PAYTM','DEBIT_CARD','CREDIT_CARD','BANK_TRANSFER','CHEQUE','OTHER'].includes(body.mode)) throw new ApiError(400, 'Invalid payment or amount exceeds balance')
+        !PURCHASE_PAYMENT_MODES.includes(body.mode)) throw new ApiError(400, 'Invalid payment or amount exceeds balance')
+      const details = purchaseOrderPaymentDetails(body)
       paid = round(paid + amount)
-      history.push({ paymentId: 'POPAY-' + randomUUID(), amount, date: new Date().toISOString(), method: body.mode, recordedBy: user.id, notes: clean(body.notes) })
+      history.push({ paymentId: 'POPAY-' + randomUUID(), amount, ...details, method: body.mode,
+        recordedBy: user.id, recordedByName: user.name })
     } else {
       const line = lines.find((l) => l.itemId === body.itemId), qty = Number(body.quantity)
       if (!line || !Number.isSafeInteger(qty) || qty <= 0) throw new ApiError(400, 'Select an item and valid quantity')

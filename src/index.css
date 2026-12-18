@@ -121,6 +121,90 @@
 }
 
 .clinic-print-document { display: none; }
+.clinical-fields-container { container-type: inline-size; }
+.clinical-fields-layout { display: grid; align-items: start; gap: 1rem; }
+.clinical-options-sidebar { display: none; }
+@container (min-width: 760px) {
+  .clinical-fields-layout.has-options { grid-template-columns: minmax(0, 1fr) 260px; }
+  .clinical-options-sidebar { display: block; position: sticky; top: .5rem; }
+  .clinical-browse-options { display: none; }
+}
+.rx-form-container { container-type: inline-size; }
+.rx-form-layout { display: flex; flex-direction: column; }
+.rx-form-main { order: 1; }
+.rx-library-panel { display: none; }
+.rx-library-trigger { margin-bottom: .5rem; }
+.rx-library-overlay { position: fixed; inset: 0; z-index: 50; overflow-y: auto; background: white; padding: 1rem; }
+@container (min-width: 880px) {
+  .rx-form-layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 1rem; align-items: start; }
+  .rx-form-main { grid-column: 1; grid-row: 1; }
+  .rx-library-panel { display: block; position: static; grid-column: 2; grid-row: 1; padding: 0; overflow: visible; }
+  .rx-library-trigger { display: none; }
+}
+.rx-editor { container-type: inline-size; min-width: 0; }
+.rx-table-heading { display: none; }
+.rx-medicine-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; border: 1px solid #e2e8f0; border-radius: .5rem; padding: .75rem; margin-bottom: .5rem; }
+.rx-medicine-row > :first-child, .rx-frequencies, .rx-medicine-row > select, .rx-row-extra { grid-column: 1 / -1; }
+.rx-unit-field { display: flex; flex-wrap: wrap; min-width: 0; }
+.rx-unit-field > span { width: 100%; font-size: .75rem; color: #64748b; }
+.rx-unit-field > select { width: 3.5rem !important; padding-left: .25rem; padding-right: .25rem; }
+.rx-unit-field > input { flex: 1; width: 0; }
+.rx-frequencies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; }
+@container (min-width: 620px) {
+  .rx-table-heading, .rx-medicine-row { display: grid; grid-template-columns: minmax(110px, 2fr) minmax(80px, 1.2fr) minmax(80px, 1.2fr) repeat(3, minmax(36px, .5fr)) minmax(76px, 1fr) 28px; gap: .3rem; align-items: start; }
+  .rx-table-heading { background: #f1f5f9; padding: .4rem; font-size: .65rem; font-weight: 600; text-transform: uppercase; }
+  .rx-medicine-row { border: 0; border-bottom: 1px solid #e2e8f0; border-radius: 0; padding: .5rem .25rem; margin-bottom: 0; }
+  .rx-medicine-row > :first-child, .rx-medicine-row > select { grid-column: auto; }
+  .rx-frequencies { display: contents; }
+  .rx-unit-field > span { display: none; }
+  .rx-medicine-row .input { padding-left: .3rem; padding-right: .3rem; }
+  .rx-unit-field > select { width: 2.8rem !important; }
+}
+.calendar-main { overflow: hidden; }
+.calendar-page { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.calendar-page > .calendar-workspace { flex: 1; min-height: 0; margin-bottom: 0; }
+.calendar-page > :first-child { flex-shrink: 0; }
+.calendar-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; flex-shrink: 0; }
+.calendar-toolbar-navigation, .calendar-toolbar-options { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.calendar-options-toggle { display: none; }
+.calendar-compact-day { display: none; }
+@media (max-width: 767px) {
+  .calendar-toolbar { justify-content: center; gap: .25rem; }
+  .calendar-toolbar-navigation { width: 100%; justify-content: center; gap: .25rem; }
+  .calendar-toolbar-navigation > button[aria-label] { width: 2rem; height: 2rem; }
+  .calendar-options-toggle { display: inline-flex; }
+  .calendar-toolbar-options { width: 100%; justify-content: center; max-height: 25dvh; overflow-y: auto; }
+  .calendar-toolbar-options[data-expanded="false"] { display: none; }
+  .calendar-time-grid { --calendar-time-width: 44px; }
+  .calendar-week-grid .calendar-full-day { display: none; }
+  .calendar-week-grid .calendar-compact-day { display: inline; }
+  .calendar-week-grid .calendar-day-heading { padding: 6px 0; font-size: 10px; white-space: nowrap; }
+  .calendar-week-grid .calendar-event { padding: 0 1px; font-size: 10px; border-radius: 2px; }
+  .calendar-week-grid .calendar-event span { display: none; }
+}
+.calendar-month { grid-template-rows: auto repeat(6, minmax(0, 1fr)); align-content: stretch; }
+.calendar-month-day { overflow: hidden; container-type: size; }
+.calendar-month-count { display: none; }
+@container (max-height: 110px) {
+  .calendar-month-items, .calendar-month-more { display: none; }
+  .calendar-month-count { display: block; }
+}
+@media (max-width: 767px) {
+  .calendar-month-items, .calendar-month-more { display: none; }
+  .calendar-month-count { display: block; }
+}
+.calendar-side, .calendar-schedule { flex-shrink: 0; }
+@media (min-width: 1024px) {
+  .calendar-side, .calendar-schedule { max-height: 100%; overflow-y: auto; }
+  .calendar-side { width: 12rem; }
+  .calendar-schedule { width: 14rem; }
+  .calendar-side:not([open]) > summary, .calendar-schedule:not([open]) > summary { display: list-item; }
+}
+@media (max-width: 1023px) {
+  .calendar-side, .calendar-schedule { max-height: 28dvh; overflow-y: auto; }
+  .calendar-side:not([open]), .calendar-schedule:not([open]) { max-height: none; }
+  .calendar-page > :first-child { flex-wrap: wrap; }
+}
 @media print {
   body > *:not(.clinic-print-document) { display: none !important; }
   body > .clinic-print-document { display: block !important; color: #111; background: white; padding: 12mm; }

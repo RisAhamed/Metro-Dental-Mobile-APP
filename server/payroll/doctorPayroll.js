@@ -2,7 +2,7 @@
 export function calcGDDayEarning(params) {
     const { hoursWorked, dailyRevenue, date, settings } = params;
     const baseHourly = settings.generalDoctorBaseDailyPay / settings.generalDoctorDailyWorkHours;
-    const isSunday = date.getDay() === 0;
+    const isSunday = date.getUTCDay() === 0;
     const targetAchieved = dailyRevenue >= settings.generalDoctorDailyRevenueTarget;
     let multiplier = 1;
     if (isSunday && targetAchieved)

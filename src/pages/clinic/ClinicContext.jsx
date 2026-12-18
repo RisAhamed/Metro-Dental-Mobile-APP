@@ -42,6 +42,7 @@ export function ClinicProvider({ children }) {
     const clinics = (info?.clinics || []).filter((c) => info.myClinicIds.includes(c.clinicId))
     return {
       clinics,
+      visibleClinics: info?.clinics || [],
       clinicId,
       clinicScope: allClinics ? '' : clinicId,
       allClinics,

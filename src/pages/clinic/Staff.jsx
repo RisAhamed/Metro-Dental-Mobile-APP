@@ -30,20 +30,33 @@ function Password({ title, name, password, onClose }) {
   )
 }
 
-function AddModal({ onClose, onCreated }) {
-  const { isSuperAdmin } = useAuth()
+function AddModal({ onClose, onCreated, staff, onSaved }) {
+  const { isSuperAdmin, user } = useAuth()
   const { clinics } = useClinic()
   const { data: labData } = useApi(isSuperAdmin ? '/api/clinic/operations/labs' : null)
-  const [f, setF] = useState({ name: '', email: '', phone: '', role: 'RECEPTIONIST', labId: '', clinicIds: clinics.slice(0, 1).map((c) => c.clinicId) })
+  const { data: vendorData } = useApi(isSuperAdmin ? '/api/clinic/operations/vendors' : null)
+  const [f, setF] = useState(() => staff
+    ? { name: staff.name, email: staff.email, phone: staff.phone || '', role: staff.role, labId: staff.labId || '', clinicIds: staff.clinicIds || [], primaryClinicId: staff.primaryClinicId || '' }
+    : { name: '', email: '', phone: '', role: 'RECEPTIONIST', labId: '', clinicIds: clinics.slice(0, 1).map((c) => c.clinicId), primaryClinicId: clinics[0]?.clinicId || '' })
+  const [vendorId, setVendorId] = useState(staff?.vendorId || '')
   const [busy, setBusy] = useState(false)
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }))
-  const toggle = (id) => setF((s) => ({ ...s, clinicIds: s.clinicIds.includes(id) ? s.clinicIds.filter((x) => x !== id) : [...s.clinicIds, id] }))
+  const toggle = (id) => setF((s) => {
+    const clinicIds = s.clinicIds.includes(id) ? s.clinicIds.filter((x) => x !== id) : [...s.clinicIds, id]
+    return { ...s, clinicIds, primaryClinicId: clinicIds.includes(s.primaryClinicId) ? s.primaryClinicId : clinicIds[0] || '' }
+  })
 
   const submit = async (e) => {
     e.preventDefault()
     setBusy(true)
     try {
-      const { data } = await api.post('/api/clinic/staff', { ...f, primaryClinicId: f.clinicIds[0] })
+      if (staff) {
+        await api.put('/api/clinic/staff/' + encodeURIComponent(staff.id), { ...f, vendorId: f.role === 'VENDOR' ? vendorId : null })
+        toast.success('Staff account updated')
+        onSaved()
+        return
+      }
+      const { data } = await api.post('/api/clinic/staff', { ...f, vendorId: f.role === 'VENDOR' ? vendorId || null : null })
       onCreated({ name: f.name, password: data.tempPassword })
     } catch (err) {
       toast.error(errorMessage(err))
@@ -52,18 +65,20 @@ function AddModal({ onClose, onCreated }) {
   }
 
   return (
-    <Modal title="Add staff account" onClose={onClose}>
+    <Modal title={staff ? 'Edit staff account' : 'Add staff account'} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <Field label="Full name *"><input className="input" value={f.name} onChange={set('name')} required maxLength={100} /></Field>
-        <Field label="Email (their login) *"><input className="input" type="email" value={f.email} onChange={set('email')} required maxLength={120} autoCapitalize="none" /></Field>
+        <Field label="Email (their login) *"><input className="input" type="email" value={f.email} onChange={set('email')} readOnly={!!staff} required maxLength={120} autoCapitalize="none" /></Field>
         <Field label="Phone"><input className="input" value={f.phone} onChange={set('phone')} inputMode="tel" maxLength={20} /></Field>
         <Field label="Role *">
-          <select className="input" value={f.role} onChange={set('role')}>
+          <select className="input" value={f.role} disabled={staff?.id === user?.id} onChange={set('role')}>
             <option value="RECEPTIONIST">Receptionist</option>
             <option value="GENERAL_DOCTOR">Doctor</option>
             <option value="ASSISTANT_DOCTOR">Assistant doctor</option>
+            {isSuperAdmin && <option value="SUPER_ADMIN">Super admin</option>}
             {isSuperAdmin && <option value="CLINIC_ADMIN">Clinic admin</option>}
             {isSuperAdmin && <option value="LAB_TECHNICIAN">Lab technician</option>}
+            {isSuperAdmin && <option value="VENDOR">Vendor</option>}
           </select>
         </Field>
         {f.role === 'LAB_TECHNICIAN' ? (
@@ -83,8 +98,17 @@ function AddModal({ onClose, onCreated }) {
               </label>
             ))}
           </div>
+          {f.clinicIds.length > 0 && <Field label="Primary clinic"><select className="input" value={f.primaryClinicId} onChange={set('primaryClinicId')}>
+            {clinics.filter((c) => f.clinicIds.includes(c.clinicId)).map((c) => <option key={c.clinicId} value={c.clinicId}>{c.name}</option>)}
+          </select></Field>}
         </div>}
-        <button className="btn-primary w-full" disabled={busy || (f.role === 'LAB_TECHNICIAN' ? !f.labId : f.clinicIds.length === 0)}>{busy ? 'Creating...' : 'Create account'}</button>
+        {f.role === 'VENDOR' && <Field label="Inventory vendor">
+          <select className="input" required={!!staff} value={vendorId} onChange={(e) => setVendorId(e.target.value)}>
+            <option value="">{staff ? 'Select an active vendor' : 'Create vendor with this name'}</option>
+            {(vendorData?.vendors || []).filter((v) => v.is_active).map((v) => <option key={v.vendor_id} value={v.vendor_id}>{v.name}</option>)}
+          </select>
+        </Field>}
+        <button className="btn-primary w-full" disabled={busy || (f.role === 'LAB_TECHNICIAN' ? !f.labId : f.clinicIds.length === 0)}>{busy ? 'Saving...' : staff ? 'Save changes' : 'Create account'}</button>
       </form>
     </Modal>
   )
@@ -92,8 +116,10 @@ function AddModal({ onClose, onCreated }) {
 
 export default function Staff() {
   const { clinicName } = useClinic()
+  const { isSuperAdmin, user } = useAuth()
   const { data, loading, error, reload } = useApi('/api/clinic/staff')
   const [adding, setAdding] = useState(false)
+  const [editing, setEditing] = useState(null)
   const [shown, setShown] = useState(null) // { title, name, password }
   const [busy, setBusy] = useState('')
 
@@ -138,10 +164,12 @@ export default function Staff() {
                 </div>
                 <Badge tone={s.isActive ? 'green' : 'gray'}>{s.isActive ? 'Active' : 'Off'}</Badge>
               </div>
-              {s.role !== 'VENDOR' && (
+              {(s.role !== 'VENDOR' || isSuperAdmin) && (
                 <div className="mt-3 flex gap-2">
-                  <button className="btn-outline btn-sm flex-1" disabled={busy === s.id} onClick={() => toggleActive(s)}>{s.isActive ? 'Switch off' : 'Switch on'}</button>
-                  <button className="btn-ghost btn-sm" disabled={busy === s.id} onClick={() => reset(s)}>Reset password</button>
+                  {isSuperAdmin && ['SUPER_ADMIN', 'CLINIC_ADMIN', 'GENERAL_DOCTOR', 'ASSISTANT_DOCTOR', 'RECEPTIONIST', 'LAB_TECHNICIAN', 'VENDOR'].includes(s.role) &&
+                    <button className="btn-outline btn-sm" onClick={() => setEditing(s)}>Edit</button>}
+                  {s.id !== user?.id && <><button className="btn-outline btn-sm flex-1" disabled={busy === s.id} onClick={() => toggleActive(s)}>{s.isActive ? 'Switch off' : 'Switch on'}</button>
+                  <button className="btn-ghost btn-sm" disabled={busy === s.id} onClick={() => reset(s)}>Reset password</button></>}
                 </div>
               )}
             </li>
@@ -150,6 +178,7 @@ export default function Staff() {
       )}
 
       {adding && <AddModal onClose={() => setAdding(false)} onCreated={({ name, password }) => { setAdding(false); setShown({ title: 'Account created', name, password }); reload() }} />}
+      {editing && <AddModal staff={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload() }} />}
       {shown && <Password {...shown} onClose={() => setShown(null)} />}
     </>
   )

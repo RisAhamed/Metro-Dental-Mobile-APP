@@ -3,7 +3,7 @@ export function calcADDayEarning(params) {
     const { hoursWorked, date, settings } = params;
     const dailyBase = settings.assistantMonthlyBasePay / settings.workingDaysPerMonth;
     const hourlyRate = dailyBase / settings.assistantDailyWorkHours;
-    const isSunday = date.getDay() === 0;
+    const isSunday = date.getUTCDay() === 0;
     if (isSunday) {
         return {
             earning: Math.round(hoursWorked * hourlyRate * 2 * 100) / 100,

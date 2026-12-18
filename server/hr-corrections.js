@@ -16,10 +16,10 @@ function clock(value, date) {
   if (Number.isNaN(d.getTime()) || istDate(d) !== date) throw new ApiError(400, 'Time must be on the requested clinic day')
   return d
 }
-async function notify(c, uid, clinicId, title, message) {
+async function notify(c, uid, clinicId, title, message, review = false) {
   const id = await nextId(c, 'notifications', 'NOTIF-', 6)
   await c.query(`INSERT INTO notifications (notif_id,user_id,type,title,message,link,clinic_id,is_read,created_at)
-    VALUES ($1,$2,'ATTENDANCE_CORRECTION',$3,$4,'/clinic/attendance',$5,false,now())`, [id, uid, title, message, clinicId])
+    VALUES ($1,$2,'ATTENDANCE_CORRECTION',$3,$4,$6,$5,false,now())`, [id, uid, title, message, clinicId, review ? '/hr/corrections/review' : '/hr/corrections'])
 }
 export async function list(user, query) {
   const params = [], where = []
@@ -32,6 +32,9 @@ export async function list(user, query) {
     where.push('requested_by <> $' + (params.push(user.id)))
   }
   if (query.clinicId) { assertClinic(user, query.clinicId); params.push(query.clinicId); where.push('clinic_id=$' + params.length) }
+  if (query.status && ['PENDING', 'APPROVED', 'REJECTED'].includes(query.status)) {
+    params.push(query.status); where.push('status=$' + params.length)
+  }
   const { rows } = await db.query('SELECT * FROM attendance_corrections WHERE ' + where.join(' AND ') + ' ORDER BY created_at DESC LIMIT 200', params)
   return { corrections: rows }
 }
@@ -61,7 +64,7 @@ export async function create(user, body) {
     await c.query('UPDATE attendance_records SET has_correction_request=true,correction_request_id=$2,updated_at=now() WHERE record_id=$1', [recordId, id])
     const reviewers = await c.query(`SELECT uid FROM users WHERE is_active AND uid<>$1 AND
       (role='SUPER_ADMIN' OR (role='CLINIC_ADMIN' AND $2=ANY(clinic_ids) AND $3 NOT IN ('CLINIC_ADMIN','SUPER_ADMIN')))`, [user.id, body.clinicId, user.role])
-    for (const reviewer of reviewers.rows) await notify(c, reviewer.uid, body.clinicId, 'Attendance correction', user.name + ' requested a correction')
+    for (const reviewer of reviewers.rows) await notify(c, reviewer.uid, body.clinicId, 'Attendance correction', user.name + ' requested a correction', true)
     return { correctionId: id }
   })
 }

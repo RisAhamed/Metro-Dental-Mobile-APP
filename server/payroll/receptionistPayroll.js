@@ -3,7 +3,7 @@ export function calcRCDayEarning(params) {
     const { hoursWorked, date, settings } = params;
     const dailyBase = settings.receptionistMonthlyBasePay / settings.workingDaysPerMonth;
     const hourlyRate = dailyBase / settings.receptionistDailyWorkHours;
-    const isSunday = date.getDay() === 0;
+    const isSunday = date.getUTCDay() === 0;
     const overtimeRate = settings.receptionistOvertimeRate || 0;
     if (isSunday) {
         return {
